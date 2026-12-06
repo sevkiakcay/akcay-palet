@@ -122,7 +122,7 @@
   },
   "Process": {
     "eyebrow": "Our Production Process",
-    "title": "From measurement to heat treatment, controlled production.",
+    "title": "From timber to shipment, controlled production.",
     "steps": [
       {
         "title": "Timber selection",
@@ -493,7 +493,7 @@
       "cancel": "Cancel",
       "submit": "Send quote request",
       "sending": "Sending…",
-      "loadRequest": "Load to carry (requested): {kg} kg"
+      "loadRequest": "Load the pallet will carry: about {kg} kg"
     },
     "prefs": {
       "tel": "Phone call",
@@ -568,8 +568,8 @@
     "boards": "Top boards",
     "load": "Load to carry",
     "loadUnset": "Not specified",
-    "loadHint": "Enter your goods' weight; we'll suggest a suitable build in the quote.",
-    "summary": "Selected configuration",
+    "loadHint": "Set the weight the pallet will carry; we'll recommend a suitable build in the quote.",
+    "summary": "Your selection",
     "explode": "Exploded view",
     "dims": "Dimensions",
     "resetView": "Reset view",
@@ -577,7 +577,7 @@
     "zoomOut": "Zoom out",
     "dragHint": "Drag to rotate",
     "quoteThis": "Request a quote for this configuration",
-    "refine": "Refine in the Workshop",
+    "refine": "Refine in the Pallet Workshop",
     "stageLabel": "{L} × {W} mm wooden pallet, 3D view",
     "board": "Board {t} mm",
     "controls": "3D view controls"

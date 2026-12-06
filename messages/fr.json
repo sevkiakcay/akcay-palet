@@ -122,7 +122,7 @@
   },
   "Process": {
     "eyebrow": "Notre processus de production",
-    "title": "De la mesure au traitement thermique, une production maîtrisée.",
+    "title": "Du bois à l'expédition, une production maîtrisée.",
     "steps": [
       {
         "title": "Sélection du bois",
@@ -493,7 +493,7 @@
       "cancel": "Annuler",
       "submit": "Envoyer la demande",
       "sending": "Envoi…",
-      "loadRequest": "Charge à porter (demandée) : {kg} kg"
+      "loadRequest": "Charge portée par la palette : environ {kg} kg"
     },
     "prefs": {
       "tel": "Par téléphone",
@@ -568,16 +568,16 @@
     "boards": "Planches de dessus",
     "load": "Charge à porter",
     "loadUnset": "Non précisée",
-    "loadHint": "Indiquez le poids de vos marchandises ; nous proposerons une construction adaptée dans le devis.",
-    "summary": "Configuration choisie",
+    "loadHint": "Choisissez le poids que la palette doit porter ; nous recommanderons une construction adaptée dans le devis.",
+    "summary": "Votre sélection",
     "explode": "Vue éclatée",
     "dims": "Cotes",
     "resetView": "Réinitialiser la vue",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "dragHint": "Faites glisser pour tourner",
-    "quoteThis": "Demander un devis pour cette configuration",
-    "refine": "Affiner dans l’atelier",
+    "quoteThis": "Demander un devis pour cette palette",
+    "refine": "Affiner dans l'Atelier palette",
     "stageLabel": "Palette en bois {L} × {W} mm, vue 3D",
     "board": "Planche {t} mm",
     "controls": "Commandes de la vue 3D"

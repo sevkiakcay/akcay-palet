@@ -122,7 +122,7 @@
   },
   "Process": {
     "eyebrow": "Unser Produktionsprozess",
-    "title": "Vom Maß bis zur Hitzebehandlung: kontrollierte Produktion.",
+    "title": "Vom Holz bis zum Versand: kontrollierte Produktion.",
     "steps": [
       {
         "title": "Holzauswahl",
@@ -493,7 +493,7 @@
       "cancel": "Abbrechen",
       "submit": "Anfrage senden",
       "sending": "Wird gesendet…",
-      "loadRequest": "Zu tragende Last (Anfrage): {kg} kg"
+      "loadRequest": "Last auf der Palette: ca. {kg} kg"
     },
     "prefs": {
       "tel": "Telefonisch",
@@ -568,16 +568,16 @@
     "boards": "Deckbretter",
     "load": "Zu tragende Last",
     "loadUnset": "Nicht angegeben",
-    "loadHint": "Geben Sie das Gewicht Ihrer Ware an; im Angebot schlagen wir einen passenden Aufbau vor.",
-    "summary": "Gewählte Konfiguration",
+    "loadHint": "Wählen Sie das Gewicht, das die Palette tragen soll; im Angebot empfehlen wir einen passenden Aufbau.",
+    "summary": "Ihre Auswahl",
     "explode": "Explosionsansicht",
     "dims": "Maße",
     "resetView": "Ansicht zurücksetzen",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "dragHint": "Zum Drehen ziehen",
-    "quoteThis": "Angebot für diese Konfiguration anfragen",
-    "refine": "In der Werkstatt verfeinern",
+    "quoteThis": "Angebot für diese Palette anfragen",
+    "refine": "Im Paletten-Konfigurator verfeinern",
     "stageLabel": "Holzpalette {L} × {W} mm, 3D-Ansicht",
     "board": "Brett {t} mm",
     "controls": "Steuerung der 3D-Ansicht"

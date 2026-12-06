@@ -122,7 +122,7 @@
   },
   "Process": {
     "eyebrow": "Üretim Sürecimiz",
-    "title": "Ölçüden ısıl işleme, kontrollü üretim.",
+    "title": "Keresteden sevkiyata, kontrollü üretim.",
     "steps": [
       {
         "title": "Kereste seçimi",
@@ -493,7 +493,7 @@
       "cancel": "Vazgeç",
       "submit": "Teklif talebini gönder",
       "sending": "Gönderiliyor…",
-      "loadRequest": "Taşınacak yük (talep): {kg} kg"
+      "loadRequest": "Paletin taşıyacağı yük: yaklaşık {kg} kg"
     },
     "prefs": {
       "tel": "Telefonla aransın",
@@ -568,16 +568,16 @@
     "boards": "Üst tahta sayısı",
     "load": "Taşınacak yük",
     "loadUnset": "Belirtilmedi",
-    "loadHint": "Ürününüzün ağırlığını girin; uygun yapıyı teklifte öneririz.",
-    "summary": "Seçili konfigürasyon",
-    "explode": "Patlatılmış görünüm",
+    "loadHint": "Paletin taşıyacağı ağırlığı seçin; uygun yapıyı teklifte öneririz.",
+    "summary": "Seçiminiz",
+    "explode": "Parçalara ayır",
     "dims": "Ölçüler",
     "resetView": "Görünümü sıfırla",
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
     "dragHint": "Döndürmek için sürükleyin",
-    "quoteThis": "Bu konfigürasyon için teklif iste",
-    "refine": "Atölyede detaylandır",
+    "quoteThis": "Bu palet için teklif iste",
+    "refine": "Palet Atölyesi'nde detaylandır",
     "stageLabel": "{L} × {W} mm ahşap palet, 3D görünüm",
     "board": "Tahta {t} mm",
     "controls": "3D görünüm kontrolleri"

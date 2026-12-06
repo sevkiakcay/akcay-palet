@@ -122,7 +122,7 @@
   },
   "Process": {
     "eyebrow": "Il nostro processo produttivo",
-    "title": "Dalla misura al trattamento termico, una produzione controllata.",
+    "title": "Dal legname alla spedizione, una produzione controllata.",
     "steps": [
       {
         "title": "Selezione del legname",
@@ -493,7 +493,7 @@
       "cancel": "Annulla",
       "submit": "Invia la richiesta",
       "sending": "Invio in corso…",
-      "loadRequest": "Carico da trasportare (richiesto): {kg} kg"
+      "loadRequest": "Carico sul pallet: circa {kg} kg"
     },
     "prefs": {
       "tel": "Telefonata",
@@ -568,16 +568,16 @@
     "boards": "Tavole superiori",
     "load": "Carico da trasportare",
     "loadUnset": "Non indicato",
-    "loadHint": "Indica il peso della merce; nel preventivo proporremo una struttura adatta.",
-    "summary": "Configurazione selezionata",
+    "loadHint": "Scegli il peso che il pallet dovrà portare; nel preventivo consiglieremo una struttura adatta.",
+    "summary": "La tua selezione",
     "explode": "Vista esplosa",
     "dims": "Quote",
     "resetView": "Ripristina vista",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci",
     "dragHint": "Trascina per ruotare",
-    "quoteThis": "Richiedi un preventivo per questa configurazione",
-    "refine": "Perfeziona nell’Officina",
+    "quoteThis": "Richiedi un preventivo per questo pallet",
+    "refine": "Perfeziona nel Configuratore pallet",
     "stageLabel": "Pallet in legno {L} × {W} mm, vista 3D",
     "board": "Tavola {t} mm",
     "controls": "Comandi della vista 3D"
