@@ -7,8 +7,12 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useInView } from "@/hooks/use-in-view";
 import { capability } from "@/lib/three/capability";
-import { MEDIA } from "@/lib/three/media-manifest";
+import { MEDIA, PROCESS_CHAPTERS } from "@/lib/three/media-manifest";
+import { ViewportVideo } from "@/components/media/ViewportVideo";
+import { StudioStill } from "@/components/three/StudioStill";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
+import { CtaArrow } from "../shared/CtaArrow";
 import type { StoryProgress } from "@/components/three/ProductionStage";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,14 +21,12 @@ const ProductionStage = dynamic(() => import("@/components/three/ProductionStage
 
 type Step = { title: string; desc: string };
 
-const CHAPTERS = 6;
-const MEDIA_KEYS = ["timber", "cutting", "assembly", "treatment", "inspection", "logistics"] as const;
+const CHAPTERS = PROCESS_CHAPTERS.length;
 /** With reduced motion the stage jumps to one settled moment per chapter instead of following the scroll. */
-const SETTLED_T = [0.6, 1.6, 2.95, 3.6, 4.6, 5.95];
-const HEAT_CHAPTER = 3;
+const SETTLED_T = [0.5, 1.55, 2.6, 3.95, 4.6, 5.6, 6.95, 7.95];
+const HEAT_CHAPTER = PROCESS_CHAPTERS.indexOf("treatment");
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const NEAR_VIEWPORT: IntersectionObserverInit = { threshold: 0, rootMargin: "600px 0px" };
-const STILL = "/cinematic/hero/hero-studio.webp";
 
 function subscribeReducedMotion(onChange: () => void) {
   const mq = window.matchMedia(REDUCED_MOTION);
@@ -33,15 +35,19 @@ function subscribeReducedMotion(onChange: () => void) {
 }
 
 /**
- * "Üretim Sürecimiz" as a scroll-driven story: six chapters of text on one
- * side, a sticky 3D stage on the other (above them on phones) that follows
- * the scroll from the timber stack through cutting, assembly, heat
- * treatment and inspection to the shipping stack. The chapters are an
- * ordered list, readable without the stage; the stage only renders while
- * on screen and keeps animating on its own only during the saw and kiln.
+ * "Üretim Sürecimiz" as a scroll-driven story: eight chapters of text on one
+ * side, a sticky stage on the other (above them on phones) that follows the
+ * scroll from the log pile through timber preparation, cutting, assembly,
+ * heat treatment, inspection and the warehouse to loading the container.
+ * The chapters are an ordered list, readable without the stage; the stage
+ * only renders while on screen and keeps animating on its own only during
+ * the saw and kiln. A chapter with footage in the media manifest shows that
+ * instead, and every visual carries a label saying whether it was filmed at
+ * the facility or is illustrative.
  */
 export function ProcessShowcase() {
   const t = useTranslations("Process");
+  const tc = useTranslations("Common");
   const steps = t.raw("steps") as Step[];
   const checkpoints = t.raw("checkpoints") as string[];
   const sectionRef = useRef<HTMLElement>(null);
@@ -61,7 +67,8 @@ export function ProcessShowcase() {
     () => false,
   );
   const live = canRun3D && nearViewport && stage !== "failed";
-  const video = MEDIA.process[MEDIA_KEYS[active]];
+  const video = MEDIA.process[PROCESS_CHAPTERS[active]];
+  const badge = video ? (video.source === "facility" ? t("badge.facility") : t("badge.concept")) : t("badge.concept3d");
 
   useEffect(() => {
     const list = listRef.current;
@@ -117,12 +124,8 @@ export function ProcessShowcase() {
           ref={stageRef}
           className="sticky top-14 z-10 h-[42svh] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_55%,#2a231d_0%,#161616_72%)] ring-1 ring-ivory/10 lg:order-2 lg:col-span-7 lg:top-[12vh] lg:h-[76vh] lg:self-start"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- transparent still of the same procedural pallet */}
-          <img
-            src={STILL}
-            alt=""
-            width={1400}
-            height={710}
+          <StudioStill
+            sizes="(min-width: 1024px) 40vw, 72vw"
             loading="lazy"
             decoding="async"
             className={cn(
@@ -140,9 +143,7 @@ export function ProcessShowcase() {
               onContextLost={() => setStage("failed")}
             />
           )}
-          {video && (
-            <video key={video} src={video} muted loop playsInline autoPlay={!reducedMotion} aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-          )}
+          {video && <ViewportVideo key={video.mp4} asset={video} still={reducedMotion} className="absolute inset-0" />}
 
           {/* Chapter HUD; the list beside it carries the same text for assistive tech. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase">
@@ -151,6 +152,10 @@ export function ProcessShowcase() {
             </span>
             <span className="truncate text-end text-ivory/60">{steps[active]?.title}</span>
           </div>
+          {/* Says what the visitor is looking at: our facility, or an illustration of the process. */}
+          <p className="pointer-events-none absolute end-4 bottom-4 rounded-sm bg-black/50 px-2 py-1 text-[10.5px] tracking-[0.06em] text-ivory/70 ring-1 ring-ivory/15 backdrop-blur-sm">
+            {badge}
+          </p>
           {active === HEAT_CHAPTER && (
             <p aria-hidden className="pointer-events-none absolute start-4 bottom-4 rounded-sm bg-black/50 px-2 py-1 font-mono text-[11px] text-industrial ring-1 ring-industrial/40 backdrop-blur-sm">
               {t("heatReadout")}
@@ -167,7 +172,7 @@ export function ProcessShowcase() {
               key={i}
               aria-current={active === i ? "step" : undefined}
               className={cn(
-                "flex min-h-[72svh] flex-col justify-end pb-[10svh] transition-opacity duration-500 lg:min-h-[82vh] lg:justify-center lg:pb-0",
+                "flex min-h-[62svh] flex-col justify-end pb-[8svh] transition-opacity duration-500 lg:min-h-[72vh] lg:justify-center lg:pb-0",
                 active === i ? "opacity-100" : "lg:opacity-35",
               )}
             >
@@ -192,6 +197,26 @@ export function ProcessShowcase() {
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* The story ends on what to do next. */}
+        <div className="mt-14 flex flex-col gap-6 border-t border-ivory/10 pt-10 md:flex-row md:items-center md:justify-between">
+          <p className="font-heading max-w-[460px] text-[clamp(22px,2.6vw,30px)] leading-tight font-semibold tracking-[-0.01em]">{t("ctaTitle")}</p>
+          <div className="flex flex-wrap gap-3 text-[15px] font-medium">
+            <Link
+              href="/pallet-workshop"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+            >
+              {tc("customSolutions")}
+              <CtaArrow />
+            </Link>
+            <a
+              href="#iletisim"
+              className="inline-flex rounded-full border border-ivory/25 px-6 py-3 text-ivory transition duration-300 hover:border-ivory/50 active:scale-[0.97]"
+            >
+              {tc("contactSales")}
+            </a>
+          </div>
         </div>
       </div>
     </section>

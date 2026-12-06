@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { gsap } from "gsap";
 import * as THREE from "three";
-import type { PalletDesign } from "@/lib/pallet/model";
+import type { PalletDesign, PartKind } from "@/lib/pallet/model";
 import { palletParts } from "@/lib/three/pallet-parts";
 import { DimensionLines, DIM_OFFSET } from "./DimensionLines";
 import { createMotion, type StageMotion } from "./motion";
@@ -25,6 +25,8 @@ type Props = {
   zoomEnabled: boolean;
   reducedMotion: boolean;
   labels: Labels;
+  /** Part kind picked in the component legend beside the stage. */
+  highlight: PartKind | null;
   label: string;
   /** Plain prop (not `ref`) so it survives `next/dynamic`. */
   controlRef: RefObject<ConfiguratorControl | null>;
@@ -152,7 +154,7 @@ function Explode({ motion, exploded, reducedMotion }: { motion: RefObject<StageM
   return null;
 }
 
-export default function ConfiguratorStage({ design, exploded, showDims, zoomEnabled, reducedMotion, labels, label, controlRef, onContextLost, onReady }: Props) {
+export default function ConfiguratorStage({ design, exploded, showDims, zoomEnabled, reducedMotion, labels, highlight, label, controlRef, onContextLost, onReady }: Props) {
   const motion = useRef(createMotion());
   const chips = useRef<(HTMLSpanElement | null)[]>([]);
   const size = useMemo(() => palletParts(design).size, [design]);
@@ -165,7 +167,7 @@ export default function ConfiguratorStage({ design, exploded, showDims, zoomEnab
         <Camera size={size} zoomEnabled={zoomEnabled} controlRef={controlRef} />
         <Explode motion={motion} exploded={exploded} reducedMotion={reducedMotion} />
         <StudioLights motion={motion} />
-        <ProceduralPallet design={design} motion={motion} />
+        <ProceduralPallet design={design} motion={motion} highlight={highlight} />
         <DimensionLines size={size} visible={dimsVisible} />
         <LabelPins anchors={anchors} chips={chips} />
       </Stage3D>

@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Link } from "@/i18n/navigation";
 import { useInView } from "@/hooks/use-in-view";
-import { calc, type PartKind } from "@/lib/pallet/model";
+import { calc, WOOD_KEYS, type PalletType, type PartKind } from "@/lib/pallet/model";
 import {
   matchPreset,
   presetConfig,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/pallet/configurator";
 import { capability } from "@/lib/three/capability";
 import { cn } from "@/lib/utils";
+import { StudioStill } from "@/components/three/StudioStill";
 import type { ConfiguratorControl } from "@/components/three/ConfiguratorStage";
 import { CtaArrow } from "../shared/CtaArrow";
 
@@ -30,8 +31,8 @@ const ConfiguratorStage = dynamic(() => import("@/components/three/ConfiguratorS
 
 const NEAR_VIEWPORT: IntersectionObserverInit = { threshold: 0, rootMargin: "400px 0px" };
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-const STILL = "/cinematic/hero/hero-studio.webp";
 const PART_ORDER: PartKind[] = ["top", "cross", "stringer", "block", "bottom"];
+const TYPES: PalletType[] = ["blok", "kizak"];
 
 function subscribeReducedMotion(onChange: () => void) {
   const mq = window.matchMedia(REDUCED_MOTION);
@@ -101,8 +102,9 @@ function Slider({
 
 /**
  * "Paletini Hazırla": quick configurator with a live 3D stage — standard and CP
- * footprints, sliders for size, deck boards and the load to carry, orbit/zoom,
- * exploded view and dimension callouts. Everything it shows is also listed as
+ * footprints, block or stringer construction, wood species, sliders for size,
+ * deck boards and the load to carry, orbit/zoom, exploded view, dimension
+ * callouts and a component legend that marks each part kind in 3D. Everything it shows is also listed as
  * text beside it. "Request a quote" carries the configuration into the
  * Workshop, which opens its quote form with it.
  */
@@ -115,6 +117,7 @@ export function PalletBuilderTeaser() {
   const [exploded, setExploded] = useState(false);
   const [showDims, setShowDims] = useState(true);
   const [engaged, setEngaged] = useState(false);
+  const [picked, setPicked] = useState<PartKind | null>(null);
   const [stage, setStage] = useState<"still" | "live" | "failed">("still");
   const controlRef = useRef<ConfiguratorControl | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -143,6 +146,8 @@ export function PalletBuilderTeaser() {
     for (const r of c.bom) byKind.set(r.k, (byKind.get(r.k) ?? 0) + r.n);
     return PART_ORDER.filter((k) => byKind.has(k)).map((k) => [k, byKind.get(k) ?? 0] as const);
   }, [c.bom]);
+  // A kind the current construction doesn't have (e.g. blocks on a stringer pallet) highlights nothing.
+  const highlight = picked && counts.some(([k]) => k === picked) ? picked : null;
 
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
@@ -186,12 +191,9 @@ export function PalletBuilderTeaser() {
               onPointerLeave={() => setEngaged(false)}
               className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_55%,#2a231d_0%,#161616_72%)] ring-1 ring-ivory/10"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- transparent still of the same procedural pallet */}
-              <img
-                src={STILL}
+              <StudioStill
+                sizes="(min-width: 1024px) 45vw, 78vw"
                 alt={t("imageAlt")}
-                width={1400}
-                height={710}
                 loading="lazy"
                 decoding="async"
                 className={cn(
@@ -207,6 +209,7 @@ export function PalletBuilderTeaser() {
                   zoomEnabled={engaged}
                   reducedMotion={reducedMotion}
                   labels={dimLabels}
+                  highlight={highlight}
                   label={t("stageLabel", { L: design.L, W: design.W })}
                   controlRef={controlRef}
                   onContextLost={() => setStage("failed")}
@@ -251,12 +254,10 @@ export function PalletBuilderTeaser() {
                   {nf.format(design.L)} × {nf.format(design.W)} × {nf.format(Math.round(c.H))} mm
                 </dd>
               </div>
-              {counts.map(([k, n]) => (
-                <div key={k}>
-                  <dt className="text-[11px] tracking-[0.06em] text-ivory/45">{tw(`parts.${k}`)}</dt>
-                  <dd className="mt-1 font-mono text-ivory tabular-nums">{nf.format(n)}</dd>
-                </div>
-              ))}
+              <div>
+                <dt className="text-[11px] tracking-[0.06em] text-ivory/45">{tw("fields.wood")}</dt>
+                <dd className="mt-1 text-ivory">{tw(`options.wood.${design.wood}`)}</dd>
+              </div>
               <div>
                 <dt className="text-[11px] tracking-[0.06em] text-ivory/45">{t("load")}</dt>
                 <dd className="mt-1 font-mono text-ivory tabular-nums">
@@ -264,6 +265,31 @@ export function PalletBuilderTeaser() {
                 </dd>
               </div>
             </dl>
+
+            {/* Component legend: the bill of materials by part kind; picking one marks it in the 3D view. */}
+            <div role="group" aria-labelledby="qc_parts" className="mt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p id="qc_parts" className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">
+                  {t("components")}
+                </p>
+                {live && <p className="text-[12px] text-ivory/40">{t("componentsHint")}</p>}
+              </div>
+              <ul className="mt-2.5 flex flex-wrap gap-2">
+                {counts.map(([k, n]) => (
+                  <li key={k}>
+                    <button
+                      type="button"
+                      aria-pressed={highlight === k}
+                      onClick={() => setPicked((cur) => (cur === k ? null : k))}
+                      className={cn(chip, "gap-2 [direction:inherit]")}
+                    >
+                      {tw(`parts.${k}`)}
+                      <span className="font-mono text-ivory/55 tabular-nums">{nf.format(n)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -278,7 +304,7 @@ export function PalletBuilderTeaser() {
             <legend className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("groupStandard")}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {QUICK_PRESETS.filter((p) => p.group === "standard").map((p) => (
-                <button key={p.id} type="button" aria-pressed={preset === p.id} onClick={() => setConfig(presetConfig(p.id, config.load))} className={chip}>
+                <button key={p.id} type="button" aria-pressed={preset === p.id} onClick={() => setConfig(presetConfig(p.id, config))} className={chip}>
                   {presetLabel(p.id)}
                 </button>
               ))}
@@ -292,7 +318,7 @@ export function PalletBuilderTeaser() {
                   key={p.id}
                   type="button"
                   aria-pressed={preset === p.id}
-                  onClick={() => setConfig(presetConfig(p.id, config.load))}
+                  onClick={() => setConfig(presetConfig(p.id, config))}
                   title={`${p.L} × ${p.W} mm`}
                   className={cn(chip, "px-3")}
                 >
@@ -301,6 +327,26 @@ export function PalletBuilderTeaser() {
               ))}
             </div>
             <p className="mt-2.5 max-w-[440px] text-[12px] leading-snug text-ivory/45">{t("cpNote")}</p>
+          </fieldset>
+          <fieldset className="mt-6">
+            <legend className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("construction")}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {TYPES.map((type) => (
+                <button key={type} type="button" aria-pressed={config.type === type} onClick={() => set({ type })} className={cn(chip, "[direction:inherit]")}>
+                  {tw(`options.type.${type}`)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="mt-6">
+            <legend className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("wood")}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {WOOD_KEYS.map((wood) => (
+                <button key={wood} type="button" aria-pressed={config.wood === wood} onClick={() => set({ wood })} className={cn(chip, "[direction:inherit]")}>
+                  {tw(`options.wood.${wood}`)}
+                </button>
+              ))}
+            </div>
           </fieldset>
 
           <div className="mt-8 space-y-6">

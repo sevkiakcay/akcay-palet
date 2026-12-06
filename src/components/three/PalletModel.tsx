@@ -21,7 +21,7 @@ export function PalletModel({ design, motion, stamp, preferModel = false }: Prop
   if (!preferModel || !MEDIA.palletModel) return procedural;
   return (
     <Suspense fallback={procedural}>
-      <GltfPallet url={MEDIA.palletModel} motion={motion} />
+      <GltfPallet asset={MEDIA.palletModel} motion={motion} />
     </Suspense>
   );
 }

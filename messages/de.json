@@ -7,7 +7,10 @@
     "skipToContent": "Zum Inhalt springen",
     "quote": "Angebot anfordern",
     "explore": "Produktion entdecken",
-    "language": "Sprache"
+    "language": "Sprache",
+    "exploreProducts": "Produkte ansehen",
+    "customSolutions": "Sonderpaletten-Lösungen",
+    "contactSales": "Vertrieb kontaktieren"
   },
   "Header": {
     "announcement": "Arbeiten Sie bei Holzpaletten direkt mit dem Hersteller zusammen.",
@@ -125,8 +128,12 @@
     "title": "Vom Holz bis zum Versand: kontrollierte Produktion.",
     "steps": [
       {
-        "title": "Holzauswahl",
-        "desc": "Wir wählen das passende Holz für den Auftrag, prüfen es auf Feuchte und Fehler und stapeln es."
+        "title": "Rohstoffbeschaffung",
+        "desc": "Wir beziehen Schnittholz von Lieferanten, die die Maß- und Qualitätsanforderungen des Auftrags erfüllen."
+      },
+      {
+        "title": "Holzvorbereitung",
+        "desc": "Das Holz wird auf Feuchte und Fehler geprüft, auf Lagermaße gebracht und in Stapeln mit Stapelleisten gelagert."
       },
       {
         "title": "Präziser Zuschnitt",
@@ -145,8 +152,12 @@
         "desc": "Paletten werden auf Maß, Winkligkeit und Nagelverbindungen geprüft; Teile außerhalb der Toleranz werden aussortiert."
       },
       {
-        "title": "Stapeln & Versand",
-        "desc": "Fertige Paletten werden gestapelt und für Lieferung und Exportverladung vorbereitet."
+        "title": "Lagerung",
+        "desc": "Fertige Paletten werden nach Typ und Auftrag sortiert gestapelt und bis zur Auslieferung geordnet gelagert."
+      },
+      {
+        "title": "Versand",
+        "desc": "Die Paletten werden für die Inlandslieferung oder die Exportverladung vorbereitet und verladen."
       }
     ],
     "checkpointsTitle": "Unsere Prüfpunkte",
@@ -157,7 +168,13 @@
       "Überwachung der Behandlungstemperatur"
     ],
     "stageLabel": "3D-Darstellung des Palettenfertigungsprozesses",
-    "heatReadout": "Kern ≥ 56 °C · ≥ 30 min"
+    "heatReadout": "Kern ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Illustrative 3D-Animation",
+      "concept": "Illustratives Bildmaterial",
+      "facility": "Aufnahme aus unserem Werk"
+    },
+    "ctaTitle": "Planen wir Ihre Produktion gemeinsam."
   },
   "Why": {
     "title": "Warum Akçay Palet.",
@@ -580,6 +597,10 @@
     "refine": "Im Paletten-Konfigurator verfeinern",
     "stageLabel": "Holzpalette {L} × {W} mm, 3D-Ansicht",
     "board": "Brett {t} mm",
-    "controls": "Steuerung der 3D-Ansicht"
+    "controls": "Steuerung der 3D-Ansicht",
+    "construction": "Bauart",
+    "wood": "Holzart",
+    "components": "Bauteile",
+    "componentsHint": "Tippen Sie auf ein Bauteil, um es in der 3D-Ansicht zu markieren."
   }
 }

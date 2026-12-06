@@ -7,7 +7,10 @@
     "skipToContent": "Vai al contenuto",
     "quote": "Richiedi un preventivo",
     "explore": "Scopri la produzione",
-    "language": "Lingua"
+    "language": "Lingua",
+    "exploreProducts": "Scopri i prodotti",
+    "customSolutions": "Pallet su misura",
+    "contactSales": "Contatta le vendite"
   },
   "Header": {
     "announcement": "Per i tuoi pallet in legno, lavora direttamente con il produttore.",
@@ -125,8 +128,12 @@
     "title": "Dal legname alla spedizione, una produzione controllata.",
     "steps": [
       {
-        "title": "Selezione del legname",
-        "desc": "Selezioniamo il legname adatto all'ordine, lo controlliamo per umidità e difetti e lo accatastiamo."
+        "title": "Approvvigionamento",
+        "desc": "Acquistiamo il legname da fornitori adatti alle misure e alla qualità richieste da ogni ordine."
+      },
+      {
+        "title": "Preparazione del legname",
+        "desc": "Il legname in arrivo viene controllato per umidità e difetti, portato a misura e stoccato in cataste con listelli."
       },
       {
         "title": "Taglio di precisione",
@@ -145,8 +152,12 @@
         "desc": "I pallet vengono controllati per misure, squadratura e chiodature; i pezzi fuori tolleranza vengono scartati."
       },
       {
-        "title": "Stoccaggio & spedizione",
-        "desc": "I pallet finiti vengono impilati e preparati per la consegna e il carico per l'export."
+        "title": "Magazzino",
+        "desc": "I pallet finiti vengono suddivisi per tipo e ordine e impilati fino alla consegna."
+      },
+      {
+        "title": "Spedizione",
+        "desc": "I pallet vengono preparati per la consegna nazionale o il carico per l'export e caricati sul mezzo."
       }
     ],
     "checkpointsTitle": "I nostri punti di controllo",
@@ -157,7 +168,13 @@
       "Monitoraggio della temperatura di trattamento"
     ],
     "stageLabel": "Racconto 3D del processo di produzione dei pallet",
-    "heatReadout": "Cuore ≥ 56 °C · ≥ 30 min"
+    "heatReadout": "Cuore ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Animazione 3D illustrativa",
+      "concept": "Immagini illustrative",
+      "facility": "Girato nel nostro stabilimento"
+    },
+    "ctaTitle": "Pianifichiamo insieme la vostra produzione."
   },
   "Why": {
     "title": "Perché Akçay Palet.",
@@ -580,6 +597,10 @@
     "refine": "Perfeziona nel Configuratore pallet",
     "stageLabel": "Pallet in legno {L} × {W} mm, vista 3D",
     "board": "Tavola {t} mm",
-    "controls": "Comandi della vista 3D"
+    "controls": "Comandi della vista 3D",
+    "construction": "Struttura",
+    "wood": "Legno",
+    "components": "Componenti",
+    "componentsHint": "Tocca un componente per evidenziarlo nella vista 3D."
   }
 }

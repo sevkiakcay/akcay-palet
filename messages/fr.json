@@ -7,7 +7,10 @@
     "skipToContent": "Aller au contenu",
     "quote": "Demander un devis",
     "explore": "Découvrir la production",
-    "language": "Langue"
+    "language": "Langue",
+    "exploreProducts": "Voir les produits",
+    "customSolutions": "Palettes sur mesure",
+    "contactSales": "Contacter le service commercial"
   },
   "Header": {
     "announcement": "Pour vos palettes en bois, travaillez directement avec le fabricant.",
@@ -125,8 +128,12 @@
     "title": "Du bois à l'expédition, une production maîtrisée.",
     "steps": [
       {
-        "title": "Sélection du bois",
-        "desc": "Nous sélectionnons le bois adapté à la commande, le contrôlons (humidité, défauts) puis le stockons."
+        "title": "Approvisionnement",
+        "desc": "Nous achetons le bois auprès de fournisseurs adaptés aux dimensions et à la qualité requises par chaque commande."
+      },
+      {
+        "title": "Préparation du bois",
+        "desc": "Le bois reçu est contrôlé (humidité, défauts), mis à dimension et stocké en piles baguettées."
       },
       {
         "title": "Découpe de précision",
@@ -145,8 +152,12 @@
         "desc": "Les palettes sont contrôlées (cotes, équerrage, clouage) ; les pièces hors tolérance sont écartées."
       },
       {
-        "title": "Empilage & expédition",
-        "desc": "Les palettes finies sont empilées et préparées pour la livraison et le chargement export."
+        "title": "Stockage",
+        "desc": "Les palettes finies sont triées par type et par commande, puis empilées jusqu'à la livraison."
+      },
+      {
+        "title": "Expédition",
+        "desc": "Les palettes sont préparées pour la livraison nationale ou le chargement export, puis chargées."
       }
     ],
     "checkpointsTitle": "Nos points de contrôle",
@@ -157,7 +168,13 @@
       "Suivi de la température de traitement"
     ],
     "stageLabel": "Présentation 3D du processus de fabrication des palettes",
-    "heatReadout": "Cœur ≥ 56 °C · ≥ 30 min"
+    "heatReadout": "Cœur ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Animation 3D illustrative",
+      "concept": "Images illustratives",
+      "facility": "Filmé dans notre usine"
+    },
+    "ctaTitle": "Planifions ensemble votre production."
   },
   "Why": {
     "title": "Pourquoi Akçay Palet.",
@@ -580,6 +597,10 @@
     "refine": "Affiner dans l'Atelier palette",
     "stageLabel": "Palette en bois {L} × {W} mm, vue 3D",
     "board": "Planche {t} mm",
-    "controls": "Commandes de la vue 3D"
+    "controls": "Commandes de la vue 3D",
+    "construction": "Construction",
+    "wood": "Essence",
+    "components": "Composants",
+    "componentsHint": "Touchez un composant pour le repérer dans la vue 3D."
   }
 }

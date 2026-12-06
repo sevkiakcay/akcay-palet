@@ -7,7 +7,10 @@
     "skipToContent": "İçeriğe geç",
     "quote": "Teklif Al",
     "explore": "Üretimi Keşfet",
-    "language": "Dil"
+    "language": "Dil",
+    "exploreProducts": "Ürünleri İncele",
+    "customSolutions": "Özel Palet Çözümleri",
+    "contactSales": "Satış Ekibiyle Görüşün"
   },
   "Header": {
     "announcement": "Ahşap palet ihtiyaçlarınızda doğrudan üreticiyle çalışın.",
@@ -125,8 +128,12 @@
     "title": "Keresteden sevkiyata, kontrollü üretim.",
     "steps": [
       {
-        "title": "Kereste seçimi",
-        "desc": "Siparişe uygun keresteyi seçer, nem ve kusur kontrolünden geçirip istifleriz."
+        "title": "Hammadde tedariki",
+        "desc": "Keresteyi, siparişin ölçü ve kalite ihtiyacına uygun tedarikçilerden temin ederiz."
+      },
+      {
+        "title": "Kereste hazırlığı",
+        "desc": "Gelen keresteyi nem ve kusur kontrolünden geçirir, ebatlar ve çıtalı istiflerde bekletiriz."
       },
       {
         "title": "Hassas kesim",
@@ -145,8 +152,12 @@
         "desc": "Paletler ölçü, gönye ve çivi bağlantıları açısından kontrol edilir; ölçü dışı parçalar ayrılır."
       },
       {
-        "title": "İstif & sevkiyat",
-        "desc": "Biten paletler istiflenir, sevkiyata ve ihracat yüklemesine hazırlanır."
+        "title": "Depolama",
+        "desc": "Biten paletler tip ve siparişe göre ayrılarak istiflenir, teslimata kadar düzenli tutulur."
+      },
+      {
+        "title": "Sevkiyat",
+        "desc": "Paletler yurt içi teslimat ya da ihracat yüklemesi için hazırlanır ve araca yüklenir."
       }
     ],
     "checkpointsTitle": "Kontrol noktalarımız",
@@ -157,7 +168,13 @@
       "Isıl işlem sıcaklık takibi"
     ],
     "stageLabel": "Palet üretim sürecinin 3D anlatımı",
-    "heatReadout": "Çekirdek ≥ 56 °C · ≥ 30 dk"
+    "heatReadout": "Çekirdek ≥ 56 °C · ≥ 30 dk",
+    "badge": {
+      "concept3d": "Temsili 3D animasyon",
+      "concept": "Temsili görsel",
+      "facility": "Tesisimizden görüntü"
+    },
+    "ctaTitle": "Üretiminizi birlikte planlayalım."
   },
   "Why": {
     "title": "Neden Akçay Palet.",
@@ -580,6 +597,10 @@
     "refine": "Palet Atölyesi'nde detaylandır",
     "stageLabel": "{L} × {W} mm ahşap palet, 3D görünüm",
     "board": "Tahta {t} mm",
-    "controls": "3D görünüm kontrolleri"
+    "controls": "3D görünüm kontrolleri",
+    "construction": "Yapı",
+    "wood": "Ahşap",
+    "components": "Bileşenler",
+    "componentsHint": "Bir bileşene dokunun, 3D görünümde işaretlensin."
   }
 }

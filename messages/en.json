@@ -7,7 +7,10 @@
     "skipToContent": "Skip to content",
     "quote": "Get a Quote",
     "explore": "Explore Production",
-    "language": "Language"
+    "language": "Language",
+    "exploreProducts": "Explore Products",
+    "customSolutions": "Custom Pallet Solutions",
+    "contactSales": "Contact Sales"
   },
   "Header": {
     "announcement": "Work directly with the manufacturer for your wooden pallet needs.",
@@ -125,8 +128,12 @@
     "title": "From timber to shipment, controlled production.",
     "steps": [
       {
-        "title": "Timber selection",
-        "desc": "We select timber to suit the order, check it for moisture and defects, and stack it."
+        "title": "Raw material sourcing",
+        "desc": "We source timber from suppliers that meet each order's size and quality needs."
+      },
+      {
+        "title": "Timber preparation",
+        "desc": "Incoming timber is checked for moisture and defects, cut to stock sizes and rested in stickered stacks."
       },
       {
         "title": "Precision cutting",
@@ -145,8 +152,12 @@
         "desc": "Pallets are checked for dimensions, squareness and nail joints; out-of-tolerance parts are set aside."
       },
       {
-        "title": "Stacking & shipping",
-        "desc": "Finished pallets are stacked and prepared for delivery and export loading."
+        "title": "Warehousing",
+        "desc": "Finished pallets are sorted by type and order and stacked, kept in order until delivery."
+      },
+      {
+        "title": "Shipping",
+        "desc": "Pallets are prepared for domestic delivery or export loading and loaded onto the vehicle."
       }
     ],
     "checkpointsTitle": "Our checkpoints",
@@ -157,7 +168,13 @@
       "Heat-treatment temperature monitoring"
     ],
     "stageLabel": "3D walkthrough of the pallet production process",
-    "heatReadout": "Core ≥ 56 °C · ≥ 30 min"
+    "heatReadout": "Core ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Illustrative 3D animation",
+      "concept": "Illustrative footage",
+      "facility": "Filmed at our facility"
+    },
+    "ctaTitle": "Let's plan your production together."
   },
   "Why": {
     "title": "Why Akçay Palet.",
@@ -580,6 +597,10 @@
     "refine": "Refine in the Pallet Workshop",
     "stageLabel": "{L} × {W} mm wooden pallet, 3D view",
     "board": "Board {t} mm",
-    "controls": "3D view controls"
+    "controls": "3D view controls",
+    "construction": "Construction",
+    "wood": "Wood",
+    "components": "Components",
+    "componentsHint": "Tap a component to mark it in the 3D view."
   }
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { WOOD, type PalletDesign } from "@/lib/pallet/model";
+import { WOOD, type PalletDesign, type PartKind } from "@/lib/pallet/model";
 import { palletParts, LAYER_COUNT } from "@/lib/three/pallet-parts";
 import { staggered, type StageMotion } from "./motion";
 import { createWoodSet, partTexture, stampTexture } from "./wood";
@@ -14,7 +14,12 @@ type Props = {
   motion: RefObject<StageMotion>;
   /** Burn the design's stamp text onto the front-centre block/stringer. */
   stamp?: boolean;
+  /** Tint every part of this kind in the brand orange (component legend), dim the rest slightly. */
+  highlight?: PartKind | null;
 };
+
+const HIGHLIGHT = new THREE.Color(0xd5471c);
+const NO_GLOW = new THREE.Color(0x000000);
 
 const NAIL_RADIUS = 0.0045;
 const NAIL_HEAD = 0.0018;
@@ -33,7 +38,8 @@ function hash(n: number) {
  * re-assemble it. Geometry, materials and textures are disposed whenever the
  * design changes and on unmount.
  */
-export function ProceduralPallet({ design, motion, stamp = true }: Props) {
+export function ProceduralPallet({ design, motion, stamp = true, highlight = null }: Props) {
+  const invalidate = useThree((s) => s.invalidate);
   const { parts, nails } = useMemo(() => palletParts(design), [design]);
   const woodHex = WOOD[design.wood].color;
   const woodSet = useMemo(() => createWoodSet(woodHex), [woodHex]);
@@ -125,12 +131,26 @@ export function ProceduralPallet({ design, motion, stamp = true }: Props) {
   const nailMesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
+  // A new highlight only needs one fresh frame; the materials are updated in it.
+  useEffect(() => invalidate(), [highlight, invalidate]);
+
   useFrame(() => {
     const m = motion.current;
     built.forEach((b, i) => {
       const mesh = meshes.current[i];
       if (!mesh) return;
       const p = b.part;
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      const lit = highlight !== null && p.kind === highlight;
+      mat.emissive.copy(lit ? HIGHLIGHT : NO_GLOW);
+      mat.emissiveIntensity = lit ? 0.55 : 0;
+      const dim = highlight !== null && !lit;
+      mat.opacity = dim ? 0.38 : 1;
+      if (mat.transparent !== dim) {
+        mat.transparent = dim;
+        mat.depthWrite = !dim;
+        mat.needsUpdate = true;
+      }
       const k = m.scatter > 0 ? staggered(m.scatter, p.seed) : 0;
       const out = 1 + m.spread;
       const l = m.lay > 0 ? staggered(m.lay, p.layer / 3, 0.5) : 0;
