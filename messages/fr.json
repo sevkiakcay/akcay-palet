@@ -125,16 +125,28 @@
     "title": "De la mesure au traitement thermique, une production maîtrisée.",
     "steps": [
       {
-        "title": "Découpe & façonnage",
-        "desc": "Nous découpons et façonnons le bois aux dimensions de votre commande."
+        "title": "Sélection du bois",
+        "desc": "Nous sélectionnons le bois adapté à la commande, le contrôlons (humidité, défauts) puis le stockons."
+      },
+      {
+        "title": "Découpe de précision",
+        "desc": "Planches, dés et traverses sont coupés aux cotes de la commande, avec contrôle des tolérances à la scie."
       },
       {
         "title": "Assemblage & clouage",
-        "desc": "Nous assemblons les planches avec des tolérances adaptées à la charge."
+        "desc": "Les pièces sont assemblées couche par couche et fixées selon un clouage adapté à la charge."
       },
       {
-        "title": "Traitement thermique & contrôle",
-        "desc": "Les palettes d'export reçoivent un traitement thermique conforme NIMP 15 et un contrôle dimensionnel."
+        "title": "Traitement thermique & séchage",
+        "desc": "Les palettes export sont traitées thermiquement selon la NIMP 15 : le cœur du bois est maintenu au-dessus de 56 °C pendant au moins 30 minutes."
+      },
+      {
+        "title": "Contrôle qualité & dimensions",
+        "desc": "Les palettes sont contrôlées (cotes, équerrage, clouage) ; les pièces hors tolérance sont écartées."
+      },
+      {
+        "title": "Empilage & expédition",
+        "desc": "Les palettes finies sont empilées et préparées pour la livraison et le chargement export."
       }
     ],
     "checkpointsTitle": "Nos points de contrôle",
@@ -143,7 +155,9 @@
       "Contrôle du taux d'humidité",
       "Solidité des clous et assemblages",
       "Suivi de la température de traitement"
-    ]
+    ],
+    "stageLabel": "Présentation 3D du processus de fabrication des palettes",
+    "heatReadout": "Cœur ≥ 56 °C · ≥ 30 min"
   },
   "Why": {
     "title": "Pourquoi Akçay Palet.",

@@ -15,10 +15,12 @@ export type StageMotion = {
   nails: number;
   /** Studio light level 0..1. */
   light: number;
+  /** 0 = assembled, 1 = parts lying in tidy piles by kind, as they leave the saw. */
+  lay: number;
 };
 
 export function createMotion(init: Partial<StageMotion> = {}): StageMotion {
-  return { scatter: 0, lift: 0, spread: 0, nails: 1, light: 1, ...init };
+  return { scatter: 0, lift: 0, spread: 0, nails: 1, light: 1, lay: 0, ...init };
 }
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

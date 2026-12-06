@@ -125,16 +125,28 @@
     "title": "From measurement to heat treatment, controlled production.",
     "steps": [
       {
-        "title": "Cutting & Shaping",
-        "desc": "We cut and shape the timber to the dimensions of your order."
+        "title": "Timber selection",
+        "desc": "We select timber to suit the order, check it for moisture and defects, and stack it."
       },
       {
-        "title": "Assembly & Nailing",
-        "desc": "We join the boards with tolerances suited to the load."
+        "title": "Precision cutting",
+        "desc": "Deck boards, blocks and stringer boards are cut to the order's dimensions, with tolerances checked at the saw."
       },
       {
-        "title": "Heat Treatment & Inspection",
-        "desc": "Export pallets receive ISPM-15 compliant heat treatment and dimensional checks."
+        "title": "Assembly & nailing",
+        "desc": "Parts are joined layer by layer and fixed with a nailing pattern suited to the load."
+      },
+      {
+        "title": "Heat treatment & drying",
+        "desc": "Export pallets are heat-treated in line with ISPM-15: the wood's core is held above 56 °C for at least 30 minutes."
+      },
+      {
+        "title": "Quality & dimensional check",
+        "desc": "Pallets are checked for dimensions, squareness and nail joints; out-of-tolerance parts are set aside."
+      },
+      {
+        "title": "Stacking & shipping",
+        "desc": "Finished pallets are stacked and prepared for delivery and export loading."
       }
     ],
     "checkpointsTitle": "Our checkpoints",
@@ -143,7 +155,9 @@
       "Moisture content check",
       "Nail and joint strength",
       "Heat-treatment temperature monitoring"
-    ]
+    ],
+    "stageLabel": "3D walkthrough of the pallet production process",
+    "heatReadout": "Core ≥ 56 °C · ≥ 30 min"
   },
   "Why": {
     "title": "Why Akçay Palet.",

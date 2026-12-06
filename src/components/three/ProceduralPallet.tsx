@@ -76,6 +76,23 @@ export function ProceduralPallet({ design, motion, stamp = true }: Props) {
     [built],
   );
 
+  // Where each part rests when `lay` = 1: piles by kind, boards lengthways along x, blocks in a grid.
+  const piles = useMemo(() => {
+    const rowZ: Record<string, number> = { top: -0.62, cross: -0.24, stringer: -0.24, bottom: 0.12, block: 0.5 };
+    const heights: Record<string, number> = {};
+    let blockIdx = 0;
+    return built.map((b) => {
+      const p = b.part;
+      if (p.kind === "block") {
+        const i = blockIdx++;
+        return [((i % 5) - 2) * 0.2, p.size[1] / 2, rowZ.block + Math.floor(i / 5) * 0.18] as const;
+      }
+      const h = heights[p.kind] ?? 0;
+      heights[p.kind] = h + p.size[1] + 0.002;
+      return [0, h + p.size[1] / 2, rowZ[p.kind]] as const;
+    });
+  }, [built]);
+
   // Brand stamp on the front face of the front-centre block (or stringer).
   const stampIndex = useMemo(() => {
     if (!stamp || !design.stamp.trim()) return -1;
@@ -116,12 +133,17 @@ export function ProceduralPallet({ design, motion, stamp = true }: Props) {
       const p = b.part;
       const k = m.scatter > 0 ? staggered(m.scatter, p.seed) : 0;
       const out = 1 + m.spread;
+      const l = m.lay > 0 ? staggered(m.lay, p.layer / 3, 0.5) : 0;
+      const pile = piles[i];
+      const ax = p.pos[0] * out;
+      const ay = p.pos[1] + p.layer * m.lift;
+      const az = p.pos[2] * out;
       mesh.position.set(
-        p.pos[0] * out + b.scatter.off[0] * k,
-        p.pos[1] + p.layer * m.lift + b.scatter.off[1] * k,
-        p.pos[2] * out + b.scatter.off[2] * k,
+        ax + (pile[0] - ax) * l + b.scatter.off[0] * k,
+        ay + (pile[1] - ay) * l + b.scatter.off[1] * k,
+        az + (pile[2] - az) * l + b.scatter.off[2] * k,
       );
-      mesh.rotation.set(b.scatter.rot[0] * k, p.rotY + b.scatter.rot[1] * k, b.scatter.rot[2] * k);
+      mesh.rotation.set(b.scatter.rot[0] * k, p.rotY * (1 - l) + b.scatter.rot[1] * k, b.scatter.rot[2] * k);
     });
 
     const inst = nailMesh.current;
@@ -129,7 +151,7 @@ export function ProceduralPallet({ design, motion, stamp = true }: Props) {
     const out = 1 + m.spread;
     nails.forEach((n, i) => {
       const k = staggered(m.nails, i / Math.max(1, nails.length - 1), 0.8);
-      if (k <= 0.001 || m.scatter > 0.001) dummy.scale.setScalar(0);
+      if (k <= 0.001 || m.scatter > 0.001 || m.lay > 0.001) dummy.scale.setScalar(0);
       else dummy.scale.setScalar(1);
       dummy.position.set(n.pos[0] * out, n.pos[1] + TOP_LAYER * m.lift + NAIL_HEAD / 2 + (1 - k) * NAIL_DROP, n.pos[2] * out);
       dummy.updateMatrix();

@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, type ComponentRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Line, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { gsap } from "gsap";
 import * as THREE from "three";
 import type { PalletDesign } from "@/lib/pallet/model";
 import { palletParts } from "@/lib/three/pallet-parts";
+import { DimensionLines, DIM_OFFSET } from "./DimensionLines";
 import { createMotion, type StageMotion } from "./motion";
 import { ProceduralPallet } from "./ProceduralPallet";
 import Stage3D from "./Stage3D";
@@ -31,8 +32,6 @@ type Props = {
   onReady: () => void;
 };
 
-const DIM_COLOR = "#d5471c";
-const DIM_OFFSET = 0.08;
 const VIEW_DIR = new THREE.Vector3(1.15, 0.85, 1.35).normalize();
 
 function fitDistance(size: { L: number; W: number }) {
@@ -113,31 +112,6 @@ function dimAnchors({ L, W, H }: { L: number; W: number; H: number }, o: number)
     new THREE.Vector3(-L / 2 - o - 0.1, H / 2, W / 2),
     new THREE.Vector3(L / 2 - 0.05, H + 0.05, W / 2),
   ];
-}
-
-/** Dimension lines with end ticks on the floor (length, width) and at the front-left corner (height). */
-function DimensionLines({ size, visible }: { size: { L: number; W: number; H: number }; visible: boolean }) {
-  const { L, W, H } = size;
-  const segs = useMemo(() => {
-    const o = DIM_OFFSET;
-    const tick = 0.025;
-    const p = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-    const zf = W / 2 + o;
-    const xr = L / 2 + o;
-    const xl = -L / 2 - o;
-    return [
-      p(-L / 2, 0.001, zf), p(L / 2, 0.001, zf),
-      p(-L / 2, 0.001, zf - tick), p(-L / 2, 0.001, zf + tick),
-      p(L / 2, 0.001, zf - tick), p(L / 2, 0.001, zf + tick),
-      p(xr, 0.001, -W / 2), p(xr, 0.001, W / 2),
-      p(xr - tick, 0.001, -W / 2), p(xr + tick, 0.001, -W / 2),
-      p(xr - tick, 0.001, W / 2), p(xr + tick, 0.001, W / 2),
-      p(xl, 0, W / 2), p(xl, H, W / 2),
-      p(xl - tick, 0, W / 2), p(xl + tick, 0, W / 2),
-      p(xl - tick, H, W / 2), p(xl + tick, H, W / 2),
-    ];
-  }, [L, W, H]);
-  return <Line points={segs} segments color={DIM_COLOR} lineWidth={1.4} visible={visible} />;
 }
 
 /**

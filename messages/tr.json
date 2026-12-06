@@ -125,16 +125,28 @@
     "title": "Ölçüden ısıl işleme, kontrollü üretim.",
     "steps": [
       {
-        "title": "Kesim & Şekillendirme",
-        "desc": "Keresteyi siparişe uygun ölçüde kesip şekillendiriyoruz."
+        "title": "Kereste seçimi",
+        "desc": "Siparişe uygun keresteyi seçer, nem ve kusur kontrolünden geçirip istifleriz."
       },
       {
-        "title": "Montaj & Çivileme",
-        "desc": "Tahtaları taşıma yüküne uygun toleranslarla birleştiriyoruz."
+        "title": "Hassas kesim",
+        "desc": "Tahta, takoz ve bağlantı tahtalarını sipariş ölçüsüne göre keser, toleransı kesimde kontrol ederiz."
       },
       {
-        "title": "Isıl İşlem & Kontrol",
-        "desc": "İhracat paletlerinde ISPM-15 uyumlu ısıl işlem ve ölçü kontrolü uyguluyoruz."
+        "title": "Montaj & çivileme",
+        "desc": "Parçaları katman katman birleştirir, taşıma yüküne uygun çivi düzeniyle sabitleriz."
+      },
+      {
+        "title": "Isıl işlem & kurutma",
+        "desc": "İhracat paletlerinde ISPM-15'e uygun ısıl işlem uygulanır: odunun çekirdek sıcaklığı en az 30 dakika boyunca 56 °C'nin üzerinde tutulur."
+      },
+      {
+        "title": "Kalite & ölçü kontrolü",
+        "desc": "Paletler ölçü, gönye ve çivi bağlantıları açısından kontrol edilir; ölçü dışı parçalar ayrılır."
+      },
+      {
+        "title": "İstif & sevkiyat",
+        "desc": "Biten paletler istiflenir, sevkiyata ve ihracat yüklemesine hazırlanır."
       }
     ],
     "checkpointsTitle": "Kontrol noktalarımız",
@@ -143,7 +155,9 @@
       "Nem oranı kontrolü",
       "Çivi ve bağlantı sağlamlığı",
       "Isıl işlem sıcaklık takibi"
-    ]
+    ],
+    "stageLabel": "Palet üretim sürecinin 3D anlatımı",
+    "heatReadout": "Çekirdek ≥ 56 °C · ≥ 30 dk"
   },
   "Why": {
     "title": "Neden Akçay Palet.",

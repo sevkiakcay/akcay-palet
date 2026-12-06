@@ -125,16 +125,28 @@
     "title": "Dalla misura al trattamento termico, una produzione controllata.",
     "steps": [
       {
-        "title": "Taglio e sagomatura",
-        "desc": "Tagliamo e sagomiamo il legname secondo le misure del tuo ordine."
+        "title": "Selezione del legname",
+        "desc": "Selezioniamo il legname adatto all'ordine, lo controlliamo per umidità e difetti e lo accatastiamo."
       },
       {
-        "title": "Assemblaggio e chiodatura",
-        "desc": "Uniamo le tavole con tolleranze adeguate al carico."
+        "title": "Taglio di precisione",
+        "desc": "Tavole, blocchetti e traverse vengono tagliati alle misure dell'ordine, con controllo delle tolleranze alla sega."
       },
       {
-        "title": "Trattamento termico e controllo",
-        "desc": "I pallet per l'export ricevono un trattamento termico conforme a ISPM-15 e un controllo dimensionale."
+        "title": "Assemblaggio & chiodatura",
+        "desc": "I pezzi vengono uniti strato per strato e fissati con una chiodatura adatta al carico."
+      },
+      {
+        "title": "Trattamento termico & essiccazione",
+        "desc": "I pallet per l'export sono trattati termicamente secondo l'ISPM-15: il cuore del legno resta sopra i 56 °C per almeno 30 minuti."
+      },
+      {
+        "title": "Controllo qualità & misure",
+        "desc": "I pallet vengono controllati per misure, squadratura e chiodature; i pezzi fuori tolleranza vengono scartati."
+      },
+      {
+        "title": "Stoccaggio & spedizione",
+        "desc": "I pallet finiti vengono impilati e preparati per la consegna e il carico per l'export."
       }
     ],
     "checkpointsTitle": "I nostri punti di controllo",
@@ -143,7 +155,9 @@
       "Controllo dell'umidità",
       "Tenuta di chiodi e giunzioni",
       "Monitoraggio della temperatura di trattamento"
-    ]
+    ],
+    "stageLabel": "Racconto 3D del processo di produzione dei pallet",
+    "heatReadout": "Cuore ≥ 56 °C · ≥ 30 min"
   },
   "Why": {
     "title": "Perché Akçay Palet.",

@@ -125,16 +125,28 @@
     "title": "Vom Maß bis zur Hitzebehandlung: kontrollierte Produktion.",
     "steps": [
       {
-        "title": "Zuschnitt & Formgebung",
-        "desc": "Wir schneiden und formen das Holz auf die Maße Ihres Auftrags zu."
+        "title": "Holzauswahl",
+        "desc": "Wir wählen das passende Holz für den Auftrag, prüfen es auf Feuchte und Fehler und stapeln es."
+      },
+      {
+        "title": "Präziser Zuschnitt",
+        "desc": "Deckbretter, Klötze und Querbretter werden auf Auftragsmaß geschnitten, die Toleranz wird an der Säge geprüft."
       },
       {
         "title": "Montage & Nagelung",
-        "desc": "Wir verbinden die Bretter mit lastgerechten Toleranzen."
+        "desc": "Die Teile werden Lage für Lage verbunden und mit einem lastgerechten Nagelbild fixiert."
       },
       {
-        "title": "Hitzebehandlung & Prüfung",
-        "desc": "Exportpaletten erhalten eine ISPM-15-konforme Hitzebehandlung und eine Maßkontrolle."
+        "title": "Hitzebehandlung & Trocknung",
+        "desc": "Exportpaletten werden gemäß ISPM-15 hitzebehandelt: Der Holzkern wird mindestens 30 Minuten über 56 °C gehalten."
+      },
+      {
+        "title": "Qualitäts- & Maßkontrolle",
+        "desc": "Paletten werden auf Maß, Winkligkeit und Nagelverbindungen geprüft; Teile außerhalb der Toleranz werden aussortiert."
+      },
+      {
+        "title": "Stapeln & Versand",
+        "desc": "Fertige Paletten werden gestapelt und für Lieferung und Exportverladung vorbereitet."
       }
     ],
     "checkpointsTitle": "Unsere Prüfpunkte",
@@ -143,7 +155,9 @@
       "Prüfung der Holzfeuchte",
       "Festigkeit von Nägeln und Verbindungen",
       "Überwachung der Behandlungstemperatur"
-    ]
+    ],
+    "stageLabel": "3D-Darstellung des Palettenfertigungsprozesses",
+    "heatReadout": "Kern ≥ 56 °C · ≥ 30 min"
   },
   "Why": {
     "title": "Warum Akçay Palet.",
