@@ -36,7 +36,8 @@
     },
     "replay": "Erneut abspielen",
     "pause": "Hintergrundvideo pausieren",
-    "play": "Hintergrundvideo abspielen"
+    "play": "Hintergrundvideo abspielen",
+    "skip": "Intro überspringen"
   },
   "Transition": {
     "title": "Wir produzieren mehr als Paletten.",

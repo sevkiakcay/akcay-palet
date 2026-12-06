@@ -36,7 +36,8 @@
     },
     "replay": "Rejouer",
     "pause": "Mettre la vidéo d’arrière-plan en pause",
-    "play": "Lire la vidéo d’arrière-plan"
+    "play": "Lire la vidéo d’arrière-plan",
+    "skip": "Passer l’intro"
   },
   "Transition": {
     "title": "Nous produisons plus que des palettes.",

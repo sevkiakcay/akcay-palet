@@ -36,7 +36,8 @@
     },
     "replay": "Tekrar oynat",
     "pause": "Arka plan videosunu duraklat",
-    "play": "Arka plan videosunu oynat"
+    "play": "Arka plan videosunu oynat",
+    "skip": "Girişi atla"
   },
   "Transition": {
     "title": "Paletten Fazlasını Üretiyoruz.",

@@ -1,46 +1,48 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { isRtl, type Locale } from "@/i18n/routing";
+import { capability } from "@/lib/three/capability";
+import { cn } from "@/lib/utils";
+import type { HeroIntroControl, HeroIntroState } from "@/components/three/HeroAssembly";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const VIDEO_BASE = "/cinematic/hero";
+const HeroAssembly = dynamic(() => import("@/components/three/HeroAssembly"), { ssr: false });
+
+/** Finished-pallet render from the same procedural model, shown until (or instead of) the live 3D stage. */
+const STILL = "/cinematic/hero/hero-studio.webp";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-function subscribeReducedMotion(onChange: () => void) {
-  const mq = window.matchMedia(REDUCED_MOTION);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
+type Stage = "still" | "loading" | "live";
 
 export function Hero() {
   const t = useTranslations("Hero");
   const tc = useTranslations("Common");
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const rtl = isRtl(useLocale() as Locale);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-  const [paused, setPaused] = useState(false);
-  const stopped = paused || reducedMotion;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const controlRef = useRef<HeroIntroControl | null>(null);
+  const [stage, setStage] = useState<Stage>("still");
+  const [intro, setIntro] = useState<HeroIntroState | null>(null);
 
+  // The 3D intro is an enhancement: start it once the page is idle, and only where it will run well.
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (paused || window.matchMedia(REDUCED_MOTION).matches) {
-      video.pause();
-      return;
+    if (capability() !== "ok") return;
+    const start = () => setStage((s) => (s === "still" ? "loading" : s));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
     }
-    video.play().catch(() => setPaused(true));
-  }, [paused, reducedMotion]);
+    const id = setTimeout(start, 600);
+    return () => clearTimeout(id);
+  }, []);
 
-  // GSAP entrance animation
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
     const section = sectionRef.current;
@@ -48,154 +50,141 @@ export function Hero() {
     if (!section || !content) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.3 });
+      // Movement only, no fading: headline and CTAs are readable and clickable from the first paint.
+      const tl = gsap.timeline({ delay: 0.15 });
+      tl.from("[data-hero-title] .word", { y: 38, duration: 1, ease: "power3.out", stagger: 0.07 })
+        .from("[data-hero-subtitle]", { y: 22, duration: 0.8, ease: "power3.out" }, "-=0.75")
+        .from("[data-hero-cta] > *", { y: 16, duration: 0.7, ease: "power3.out", stagger: 0.08 }, "-=0.6")
+        .from("[data-hero-spec] > *", { autoAlpha: 0, x: rtl ? 12 : -12, duration: 0.6, stagger: 0.12 }, 1.4);
 
-      // Eyebrow
-      tl.from("[data-hero-eyebrow]", {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-
-      // Title words stagger
-      tl.from("[data-hero-title] .word", {
-        y: 60,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-        stagger: 0.08,
-      }, "-=0.5");
-
-      // Subtitle
-      tl.from("[data-hero-subtitle]", {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      }, "-=0.6");
-
-      // CTA buttons
-      tl.from("[data-hero-cta] > *", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power3.out",
-        stagger: 0.1,
-      }, "-=0.4");
-
-      // Parallax on scroll — content moves up faster than background
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "bottom top",
         scrub: true,
         onUpdate: (self) => {
-          if (content) {
-            gsap.set(content, { y: self.progress * 120 });
-          }
-          if (videoRef.current) {
-            gsap.set(videoRef.current, { y: self.progress * 60 });
-          }
+          gsap.set(content, { y: self.progress * 110 });
+          if (stageRef.current) gsap.set(stageRef.current, { y: self.progress * -50 });
         },
       });
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [rtl]);
 
-  // Split title into words for stagger animation
   const titleWords = t("title").split(" ");
+  const spec = [t("annotations.size"), t("annotations.heat"), t("annotations.custom")];
 
   return (
     <section
       ref={sectionRef}
       id="ahsap-palet"
-      className="film-grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-surface-dark px-6 pt-[120px] pb-20 text-surface-dark-foreground"
+      className="film-grain relative flex min-h-[100svh] flex-col overflow-hidden bg-graphite text-ivory"
     >
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover object-[65%_center] md:object-center"
-        poster={`${VIDEO_BASE}/hero-poster.webp`}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
-        tabIndex={-1}
-      >
-        <source media="(min-width: 768px)" src={`${VIDEO_BASE}/hero-1080.mp4`} type="video/mp4" />
-        <source src={`${VIDEO_BASE}/hero-720.mp4`} type="video/mp4" />
-      </video>
-
+      {/* Studio floor glow behind the pallet. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,6,0.78)_0%,rgba(10,8,6,0.45)_38%,rgba(10,8,6,0.55)_70%,var(--surface-dark)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_42%_at_50%_34%,rgba(214,150,96,0.13),transparent_72%)] lg:bg-[radial-gradient(42%_55%_at_70%_56%,rgba(214,150,96,0.13),transparent_72%)] rtl:lg:bg-[radial-gradient(42%_55%_at_30%_56%,rgba(214,150,96,0.13),transparent_72%)]"
+      />
+
+      <div ref={stageRef} className="absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element -- art-directed transparent still, already sized; next/image adds nothing here */}
+        <img
+          src={STILL}
+          alt=""
+          width={1400}
+          height={710}
+          fetchPriority="high"
+          decoding="async"
+          className={cn(
+            "absolute top-[27%] left-1/2 w-[min(80vw,520px)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ease-precise select-none",
+            "lg:top-[54%] lg:left-[70%] lg:w-[min(41vw,760px)] rtl:lg:left-[30%]",
+            stage === "live" ? "opacity-0" : "opacity-100",
+          )}
+        />
+        {stage !== "still" && (
+          <HeroAssembly
+            label={t("canvasLabel")}
+            rtl={rtl}
+            controlRef={controlRef}
+            onReady={() => setStage("live")}
+            onState={setIntro}
+            onContextLost={() => {
+              setStage("still");
+              setIntro(null);
+            }}
+          />
+        )}
+      </div>
+
+      {/* Keeps the copy legible where it overlaps the stage. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-graphite via-graphite/55 via-45% to-transparent to-75% lg:bg-linear-to-r lg:via-graphite/40 lg:via-35% lg:to-55% rtl:lg:bg-linear-to-l"
       />
       <div aria-hidden className="letterbox letterbox-top" />
       <div aria-hidden className="letterbox letterbox-bottom" />
 
-      <div ref={contentRef} className="relative z-20 mx-auto max-w-[960px] text-center">
-        <p
-          data-hero-eyebrow
-          className="text-[11px] font-semibold tracking-[0.3em] text-surface-dark-foreground/60 uppercase md:text-[12px]"
-        >
-          Akçay Palet
-        </p>
-        <h1
-          data-hero-title
-          className="font-heading mt-5 text-[clamp(42px,8vw,100px)] leading-[0.98] font-bold tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]"
-        >
-          {titleWords.map((word, i) => (
-            <span key={i} className="word inline-block">
-              {word}
-              {i < titleWords.length - 1 && " "}
-            </span>
-          ))}
-        </h1>
-        <p
-          data-hero-subtitle
-          className="mx-auto mt-5 max-w-[560px] text-[16px] leading-relaxed text-surface-dark-foreground/75 md:text-[19px]"
-        >
-          {t("subtitle")}
-        </p>
-        <div
-          data-hero-cta
-          className="mt-10 flex flex-wrap items-center justify-center gap-4 text-[15px] font-medium"
-        >
-          <a
-            href="#iletisim"
-            className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+      <div
+        ref={contentRef}
+        className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-end px-6 pt-[140px] pb-28 lg:justify-center lg:px-10 lg:pb-24"
+      >
+        <div className="max-w-[560px]">
+          <p className="text-[11px] font-semibold tracking-[0.3em] text-ivory/60 uppercase md:text-[12px]">Akçay Palet</p>
+          <h1
+            data-hero-title
+            className="font-heading mt-5 text-[clamp(40px,6.6vw,92px)] leading-[0.98] font-bold tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]"
           >
-            {tc("quote")}
-          </a>
-          <a
-            href="#uretim-sureci"
-            className="rounded-full border border-surface-dark-foreground/25 bg-white/5 px-7 py-3.5 text-surface-dark-foreground backdrop-blur-sm transition duration-300 hover:border-surface-dark-foreground/50 hover:bg-white/10 active:scale-[0.97]"
-          >
-            {tc("explore")}
-          </a>
+            {titleWords.map((word, i) => (
+              // The space sits between the spans: trailing whitespace inside an inline-block collapses.
+              <Fragment key={i}>
+                <span className="word inline-block">{word}</span>
+                {i < titleWords.length - 1 && " "}
+              </Fragment>
+            ))}
+          </h1>
+          <p data-hero-subtitle className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-ivory/75 md:text-[18px]">
+            {t("subtitle")}
+          </p>
+          <div data-hero-cta className="mt-9 flex flex-wrap items-center gap-3 text-[15px] font-medium">
+            <a
+              href="#iletisim"
+              className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+            >
+              {tc("quote")}
+            </a>
+            <a
+              href="#uretim-sureci"
+              className="rounded-full border border-ivory/25 bg-white/5 px-7 py-3.5 text-ivory backdrop-blur-sm transition duration-300 hover:border-ivory/50 hover:bg-white/10 active:scale-[0.97]"
+            >
+              {tc("explore")}
+            </a>
+          </div>
+          <ul data-hero-spec className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ivory/60 uppercase">
+            {spec.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span aria-hidden className="h-1 w-1 rounded-full bg-industrial" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2">
-        <div className="flex h-10 w-6 items-start justify-center rounded-full border border-surface-dark-foreground/20 pt-2">
-          <div className="h-2 w-0.5 animate-bounce rounded-full bg-surface-dark-foreground/40" />
-        </div>
-      </div>
-
-      {!reducedMotion && (
+      {stage === "live" && intro && (
         <button
           type="button"
-          onClick={() => setPaused((v) => !v)}
-          aria-label={stopped ? t("play") : t("pause")}
-          aria-pressed={paused}
-          className="absolute end-4 bottom-4 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition duration-200 hover:bg-black/65 active:scale-95"
+          onClick={() => (intro === "playing" ? controlRef.current?.skip() : controlRef.current?.replay())}
+          className="absolute end-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-[12px] font-medium text-white backdrop-blur-sm transition duration-200 hover:bg-black/65 active:scale-95"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="currentColor">
-            {stopped ? <path d="M8 5.5v13l11-6.5-11-6.5Z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden fill="currentColor">
+            {intro === "playing" ? (
+              <path d="M5 5.5v13l8.5-6.5L5 5.5Zm9 0v13l8.5-6.5L14 5.5Z" />
+            ) : (
+              <path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" />
+            )}
           </svg>
+          {intro === "playing" ? t("skip") : t("replay")}
         </button>
       )}
     </section>

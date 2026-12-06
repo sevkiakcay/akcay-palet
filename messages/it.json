@@ -36,7 +36,8 @@
     },
     "replay": "Riproduci di nuovo",
     "pause": "Metti in pausa il video di sfondo",
-    "play": "Riproduci il video di sfondo"
+    "play": "Riproduci il video di sfondo",
+    "skip": "Salta l’intro"
   },
   "Transition": {
     "title": "Produciamo più che pallet.",
