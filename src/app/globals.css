@@ -51,6 +51,11 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --ease-precise: var(--motion-ease);
+  /* Studio palette for the 3D / motion sections: graphite stage, ivory type, timber and industrial-orange accents. */
+  --color-graphite: #161616;
+  --color-ivory: #f1efe9;
+  --color-timber: #9a7048;
+  --color-industrial: #d5471c;
 }
 
 :root {
