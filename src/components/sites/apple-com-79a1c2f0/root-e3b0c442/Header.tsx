@@ -85,7 +85,7 @@ export function Header() {
             />
             <span className="text-[13px] font-semibold tracking-tight">Akçay Palet</span>
           </Link>
-          <ul className="hidden items-center gap-7 md:flex">
+          <ul className="hidden items-center gap-7 lg:flex">
             {NAV_LINKS.map((link) => {
               const current = !("hash" in link.href) && pathname === link.href.pathname;
               return (
@@ -115,7 +115,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((v) => !v)}
-              className="-me-2.5 flex h-10 w-10 items-center justify-center text-foreground/80 md:hidden"
+              className="-me-2.5 flex h-10 w-10 items-center justify-center text-foreground/80 lg:hidden"
             >
               {/* Three bars that fold into an ×. */}
               <span aria-hidden className="relative h-3.5 w-[18px]">
@@ -131,7 +131,7 @@ export function Header() {
           id="mobile-menu"
           inert={!menuOpen}
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 ease-precise motion-reduce:transition-none md:hidden",
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-precise motion-reduce:transition-none lg:hidden",
             menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
