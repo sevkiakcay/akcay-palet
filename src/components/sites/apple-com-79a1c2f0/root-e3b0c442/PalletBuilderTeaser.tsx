@@ -1,169 +1,338 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { useInView } from "@/hooks/use-in-view";
-import { BASE, calc, PRESETS, type PalletDesign, type PresetId } from "@/lib/pallet/model";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Link } from "@/i18n/navigation";
+import { useInView } from "@/hooks/use-in-view";
+import { calc, type PartKind } from "@/lib/pallet/model";
+import {
+  matchPreset,
+  presetConfig,
+  quickDesign,
+  workshopQuery,
+  QUICK_DEFAULT,
+  QUICK_LIMITS,
+  QUICK_PRESETS,
+  type QuickConfig,
+  type QuickPresetId,
+} from "@/lib/pallet/configurator";
+import { capability } from "@/lib/three/capability";
+import { cn } from "@/lib/utils";
+import type { ConfiguratorControl } from "@/components/three/ConfiguratorStage";
 import { CtaArrow } from "../shared/CtaArrow";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PalletScene = dynamic(() => import("@/components/pallet-workshop/PalletScene").then((m) => m.PalletScene), {
-  ssr: false,
-});
+const ConfiguratorStage = dynamic(() => import("@/components/three/ConfiguratorStage"), { ssr: false });
 
-const START_PRESETS = ["eu", "ind", "half", "custom"] as const;
-type StartPreset = (typeof START_PRESETS)[number];
+const NEAR_VIEWPORT: IntersectionObserverInit = { threshold: 0, rootMargin: "400px 0px" };
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const STILL = "/cinematic/hero/hero-studio.webp";
+const PART_ORDER: PartKind[] = ["top", "cross", "stringer", "block", "bottom"];
 
-const NEAR_VIEWPORT: IntersectionObserverInit = { threshold: 0, rootMargin: "300px 0px" };
-
-function designFor(id: StartPreset): PalletDesign {
-  const preset = PRESETS.find((p) => p.id === (id as PresetId));
-  return preset ? { ...BASE, ...preset.d } : BASE;
+function subscribeReducedMotion(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED_MOTION);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
 }
 
+function presetLabel(id: QuickPresetId) {
+  return id.startsWith("cp") ? id.toUpperCase() : id.replace("x", " × ");
+}
+
+const chip =
+  "inline-flex rounded-full border border-ivory/12 px-3.5 py-1.5 text-[13px] text-ivory/80 transition duration-300 [direction:ltr] hover:border-industrial hover:text-ivory active:scale-[0.96] aria-pressed:border-industrial aria-pressed:bg-industrial/15 aria-pressed:text-ivory";
+const toolBtn =
+  "flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full bg-black/55 px-3 text-[11.5px] sm:h-9 sm:min-w-9 sm:text-[12px] font-medium text-white ring-1 ring-white/10 backdrop-blur-sm transition hover:bg-black/75 active:scale-95 aria-pressed:bg-industrial aria-pressed:ring-industrial";
+
+function Slider({
+  id,
+  label,
+  value,
+  display,
+  min,
+  max,
+  step,
+  onChange,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  display: ReactNode;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (v: number) => void;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-4">
+        <label htmlFor={id} className="text-[13px] font-medium text-ivory/80">
+          {label}
+        </label>
+        <output htmlFor={id} className="font-mono text-[13px] text-ivory tabular-nums">
+          {display}
+        </output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-describedby={hint ? `${id}_hint` : undefined}
+        className="mt-2 h-1.5 w-full cursor-pointer accent-industrial"
+      />
+      {hint && (
+        <p id={`${id}_hint`} className="mt-1.5 text-[12px] leading-snug text-ivory/45">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * "Paletini Hazırla": quick configurator with a live 3D stage — standard and CP
+ * footprints, sliders for size, deck boards and the load to carry, orbit/zoom,
+ * exploded view and dimension callouts. Everything it shows is also listed as
+ * text beside it. "Request a quote" carries the configuration into the
+ * Workshop, which opens its quote form with it.
+ */
 export function PalletBuilderTeaser() {
   const t = useTranslations("Builder");
   const tw = useTranslations("Workshop");
-  const features = t.raw("features") as string[];
-  const [preview, setPreview] = useState<StartPreset>("eu");
-  const [no3d, setNo3d] = useState(false);
-  const { ref: stageRef, inView: nearViewport } = useInView<HTMLDivElement>(NEAR_VIEWPORT);
-  const design = useMemo(() => designFor(preview), [preview]);
-  const height = Math.round(calc(design).H);
+  const locale = useLocale();
+  const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const [config, setConfig] = useState<QuickConfig>(QUICK_DEFAULT);
+  const [exploded, setExploded] = useState(false);
+  const [showDims, setShowDims] = useState(true);
+  const [engaged, setEngaged] = useState(false);
+  const [stage, setStage] = useState<"still" | "live" | "failed">("still");
+  const controlRef = useRef<ConfiguratorControl | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const { ref: stageRef, inView: nearViewport } = useInView<HTMLDivElement>(NEAR_VIEWPORT);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
+
+  const design = useMemo(() => quickDesign(config), [config]);
+  // The 3D rebuild trails the slider by a frame or two so dragging stays responsive.
+  const stageDesign = useDeferredValue(design);
+  const c = useMemo(() => calc(design), [design]);
+  const preset = matchPreset(config);
+
+  // The orbit view is interactive, so it's offered even with reduced motion (it never moves on its own).
+  const canRun3D = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => {
+      const cap = capability();
+      return cap === "ok" || cap === "reduced-motion";
+    },
+    () => false,
+  );
+  const live = canRun3D && nearViewport && stage !== "failed";
+
+  const counts = useMemo(() => {
+    const byKind = new Map<PartKind, number>();
+    for (const r of c.bom) byKind.set(r.k, (byKind.get(r.k) ?? 0) + r.n);
+    return PART_ORDER.filter((k) => byKind.has(k)).map((k) => [k, byKind.get(k) ?? 0] as const);
+  }, [c.bom]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia(REDUCED_MOTION).matches) return;
     const section = sectionRef.current;
     if (!section) return;
-
     const ctx = gsap.context(() => {
-      // Left column content stagger
       gsap.from("[data-builder-text] > *", {
         y: 30,
         opacity: 0,
         duration: 0.8,
         ease: "power3.out",
-        stagger: 0.1,
+        stagger: 0.08,
         scrollTrigger: { trigger: section, start: "top 75%" },
       });
-
-      // 3D stage reveal with scale
-      gsap.from("[data-builder-stage]", {
-        scale: 0.95,
-        opacity: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-builder-stage]", start: "top 80%" },
-      });
     }, section);
-
     return () => ctx.revert();
   }, []);
+
+  const set = (patch: Partial<QuickConfig>) => setConfig((prev) => ({ ...prev, ...patch }));
+  const mm = (n: number) => `${nf.format(Math.round(n))} mm`;
+  const dimLabels = {
+    L: mm(design.L),
+    W: mm(design.W),
+    H: mm(c.H),
+    board: t("board", { t: nf.format(design.topT) }),
+  };
 
   return (
     <section
       ref={sectionRef}
       id="paletini-hazirla"
-      className="film-grain light-sweep bg-surface-dark px-4 py-28 text-surface-dark-foreground md:px-6 md:py-40"
+      className="film-grain bg-graphite px-4 py-24 text-ivory md:px-6 md:py-36"
     >
-      <div className="mx-auto grid max-w-[1100px] items-center gap-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-20">
-        <div data-builder-text>
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-surface-dark-foreground/50 uppercase">
-            {tw("eyebrow")}
-          </p>
+      <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Stage first on small screens, right-hand column (7/12) on large ones. */}
+        <div className="lg:order-2 lg:col-span-7">
+          <div className="lg:sticky lg:top-24">
+            <div
+              ref={stageRef}
+              onPointerDown={() => setEngaged(true)}
+              onPointerLeave={() => setEngaged(false)}
+              className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_55%,#2a231d_0%,#161616_72%)] ring-1 ring-ivory/10"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- transparent still of the same procedural pallet */}
+              <img
+                src={STILL}
+                alt={t("imageAlt")}
+                width={1400}
+                height={710}
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  "absolute top-1/2 left-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
+                  stage === "live" && live ? "opacity-0" : "opacity-100",
+                )}
+              />
+              {live && (
+                <ConfiguratorStage
+                  design={stageDesign}
+                  exploded={exploded}
+                  showDims={showDims}
+                  zoomEnabled={engaged}
+                  reducedMotion={reducedMotion}
+                  labels={dimLabels}
+                  label={t("stageLabel", { L: design.L, W: design.W })}
+                  controlRef={controlRef}
+                  onContextLost={() => setStage("failed")}
+                  onReady={() => setStage((s) => (s === "failed" ? s : "live"))}
+                />
+              )}
+
+              {live && (
+                <div role="toolbar" aria-label={t("controls")} className="contents">
+                  <div className="absolute start-3 top-3 flex gap-2">
+                    <button type="button" aria-pressed={exploded} onClick={() => setExploded((v) => !v)} className={toolBtn}>
+                      {t("explode")}
+                    </button>
+                    <button type="button" aria-pressed={showDims} onClick={() => setShowDims((v) => !v)} className={toolBtn}>
+                      {t("dims")}
+                    </button>
+                  </div>
+                  <div className="absolute end-3 bottom-3 flex gap-2">
+                    <button type="button" aria-label={t("zoomOut")} onClick={() => controlRef.current?.zoom(-1)} className={toolBtn}>
+                      <span aria-hidden>−</span>
+                    </button>
+                    <button type="button" aria-label={t("zoomIn")} onClick={() => controlRef.current?.zoom(1)} className={toolBtn}>
+                      <span aria-hidden>+</span>
+                    </button>
+                    <button type="button" aria-label={t("resetView")} onClick={() => controlRef.current?.reset()} className={toolBtn}>
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="currentColor">
+                        <path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p aria-hidden className="pointer-events-none absolute start-4 bottom-5 hidden font-mono text-[10px] tracking-[0.14em] text-ivory/45 uppercase sm:block">
+                    {t("dragHint")}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-ivory/10 px-5 py-4 text-[13px] sm:grid-cols-4">
+              <div className="col-span-2">
+                <dt className="text-[11px] tracking-[0.12em] text-ivory/45 uppercase">{t("summary")}</dt>
+                <dd className="mt-1 font-mono text-[15px] text-ivory [direction:ltr] rtl:text-end">
+                  {nf.format(design.L)} × {nf.format(design.W)} × {nf.format(Math.round(c.H))} mm
+                </dd>
+              </div>
+              {counts.map(([k, n]) => (
+                <div key={k}>
+                  <dt className="text-[11px] tracking-[0.06em] text-ivory/45">{tw(`parts.${k}`)}</dt>
+                  <dd className="mt-1 font-mono text-ivory tabular-nums">{nf.format(n)}</dd>
+                </div>
+              ))}
+              <div>
+                <dt className="text-[11px] tracking-[0.06em] text-ivory/45">{t("load")}</dt>
+                <dd className="mt-1 font-mono text-ivory tabular-nums">
+                  {config.load > 0 ? `${nf.format(config.load)} kg` : t("loadUnset")}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div data-builder-text className="lg:order-1 lg:col-span-5">
+          <p className="text-[11px] font-semibold tracking-[0.25em] text-ivory/50 uppercase">{tw("eyebrow")}</p>
           <h2 className="font-heading mt-4 text-[clamp(33px,5vw,52px)] leading-[1.03] font-semibold tracking-[-0.02em]">
             {t("title")}
           </h2>
-          <p className="mt-5 max-w-[440px] text-[15px] leading-relaxed text-surface-dark-foreground/60 md:text-[16px]">
-            {t("body")}
-          </p>
+          <p className="mt-5 max-w-[460px] text-[15px] leading-relaxed text-ivory/60 md:text-[16px]">{t("body")}</p>
 
-          <p className="mt-10 text-[11px] font-medium tracking-[0.15em] text-surface-dark-foreground/45 uppercase">
-            {t("startFrom")}
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {START_PRESETS.map((id) => (
-              <li key={id}>
-                <Link
-                  href={{ pathname: "/pallet-workshop", query: { preset: id } }}
-                  onMouseEnter={() => setPreview(id)}
-                  onFocus={() => setPreview(id)}
-                  aria-current={preview === id ? "true" : undefined}
-                  className="inline-flex rounded-full border border-surface-dark-foreground/12 px-4 py-2 text-[13px] text-surface-dark-foreground/80 transition duration-300 hover:border-primary hover:text-surface-dark-foreground active:scale-[0.96] aria-[current=true]:border-primary-bright aria-[current=true]:text-surface-dark-foreground"
+          <fieldset className="mt-9">
+            <legend className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("groupStandard")}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {QUICK_PRESETS.filter((p) => p.group === "standard").map((p) => (
+                <button key={p.id} type="button" aria-pressed={preset === p.id} onClick={() => setConfig(presetConfig(p.id, config.load))} className={chip}>
+                  {presetLabel(p.id)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="mt-6">
+            <legend className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("groupCp")}</legend>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {QUICK_PRESETS.filter((p) => p.group === "cp").map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={preset === p.id}
+                  onClick={() => setConfig(presetConfig(p.id, config.load))}
+                  title={`${p.L} × ${p.W} mm`}
+                  className={cn(chip, "px-3")}
                 >
-                  {tw(`presets.${id}`)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  {presetLabel(p.id)}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2.5 max-w-[440px] text-[12px] leading-snug text-ivory/45">{t("cpNote")}</p>
+          </fieldset>
 
-          <Link
-            href="/pallet-workshop"
-            className="group mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-[15px] font-semibold text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
-          >
-            {t("cta")}
-            <CtaArrow />
-          </Link>
-        </div>
-
-        <div
-          ref={stageRef}
-          data-builder-stage
-          className="relative aspect-[1480/1100] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_45%,#2a211a_0%,#120f0c_75%)] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] ring-1 ring-primary-bright/15"
-        >
-          {(no3d || !nearViewport) && (
-            <Image
-              src="/images/pallet-workshop-preview.webp"
-              alt={t("imageAlt")}
-              fill
-              sizes="(min-width: 768px) 560px, 100vw"
-              className="object-cover"
+          <div className="mt-8 space-y-6">
+            <Slider id="qc_L" label={t("length")} value={config.L} display={mm(config.L)} {...QUICK_LIMITS.L} onChange={(L) => set({ L })} />
+            <Slider id="qc_W" label={t("width")} value={config.W} display={mm(config.W)} {...QUICK_LIMITS.W} onChange={(W) => set({ W })} />
+            <Slider id="qc_N" label={t("boards")} value={config.topN} display={nf.format(config.topN)} {...QUICK_LIMITS.topN} onChange={(topN) => set({ topN })} />
+            <Slider
+              id="qc_load"
+              label={t("load")}
+              value={config.load}
+              display={config.load > 0 ? `${nf.format(config.load)} kg` : t("loadUnset")}
+              {...QUICK_LIMITS.load}
+              onChange={(load) => set({ load })}
+              hint={t("loadHint")}
             />
-          )}
-          {nearViewport && !no3d && (
-            <PalletScene
-              design={design}
-              camera="iso"
-              cameraNonce={0}
-              active
-              showcase
-              label={t("imageAlt")}
-              onUnavailable={() => setNo3d(true)}
-            />
-          )}
-
-          {/* Digital HUD */}
-          <div aria-hidden className="pointer-events-none absolute inset-3 font-mono text-[10px] tracking-[0.12em] text-primary-bright/80 uppercase">
-            <span className="absolute start-0 top-0 h-4 w-4 border-s border-t border-primary-bright/40" />
-            <span className="absolute end-0 top-0 h-4 w-4 border-e border-t border-primary-bright/40" />
-            <span className="absolute start-0 bottom-0 h-4 w-4 border-s border-b border-primary-bright/40" />
-            <span className="absolute end-0 bottom-0 h-4 w-4 border-e border-b border-primary-bright/40" />
-            <span className="absolute start-6 top-1.5 [direction:ltr]">
-              {design.L} × {design.W} × {height} mm
-            </span>
-            <span className="absolute end-6 top-1.5 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-bright motion-reduce:animate-none" />
-              3D
-            </span>
           </div>
 
-          <ul className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5 ps-5">
-            {features.map((feature) => (
-              <li
-                key={feature}
-                className="rounded-full bg-[#141210]/80 px-2.5 py-1 text-[11px] font-medium text-white/90 ring-1 ring-white/8 backdrop-blur-sm"
-              >
-                {feature}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Link
+              href={{ pathname: "/pallet-workshop", query: workshopQuery(config, true) }}
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[15px] font-semibold text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+            >
+              {t("quoteThis")}
+              <CtaArrow />
+            </Link>
+            <Link
+              href={{ pathname: "/pallet-workshop", query: workshopQuery(config, false) }}
+              className="inline-flex rounded-full border border-ivory/20 px-6 py-3 text-[15px] text-ivory transition duration-300 hover:border-ivory/50 active:scale-[0.97]"
+            >
+              {t("refine")}
+            </Link>
+          </div>
         </div>
       </div>
     </section>

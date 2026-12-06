@@ -478,7 +478,8 @@
       "notePlaceholder": "Tipo di carico, altezza di impilamento, paese di esportazione, richieste particolari…",
       "cancel": "Annulla",
       "submit": "Invia la richiesta",
-      "sending": "Invio in corso…"
+      "sending": "Invio in corso…",
+      "loadRequest": "Carico da trasportare (richiesto): {kg} kg"
     },
     "prefs": {
       "tel": "Telefonata",
@@ -544,6 +545,27 @@
       "Scheda di calcolo",
       "Distinta materiali"
     ],
-    "imageAlt": "Pallet in legno 1200×800 mm progettato nel Configuratore pallet"
+    "imageAlt": "Pallet in legno 1200×800 mm progettato nel Configuratore pallet",
+    "groupStandard": "Misure standard",
+    "groupCp": "Pallet CP",
+    "cpNote": "Le misure CP sono impronte nominali; struttura e altezza vengono confermate con il preventivo.",
+    "length": "Lunghezza",
+    "width": "Larghezza",
+    "boards": "Tavole superiori",
+    "load": "Carico da trasportare",
+    "loadUnset": "Non indicato",
+    "loadHint": "Indica il peso della merce; nel preventivo proporremo una struttura adatta.",
+    "summary": "Configurazione selezionata",
+    "explode": "Vista esplosa",
+    "dims": "Quote",
+    "resetView": "Ripristina vista",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "dragHint": "Trascina per ruotare",
+    "quoteThis": "Richiedi un preventivo per questa configurazione",
+    "refine": "Perfeziona nell’Officina",
+    "stageLabel": "Pallet in legno {L} × {W} mm, vista 3D",
+    "board": "Tavola {t} mm",
+    "controls": "Comandi della vista 3D"
   }
 }

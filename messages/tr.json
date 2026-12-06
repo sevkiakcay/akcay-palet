@@ -478,7 +478,8 @@
       "notePlaceholder": "Yük tipi, istif yüksekliği, ihracat ülkesi, özel istekler…",
       "cancel": "Vazgeç",
       "submit": "Teklif talebini gönder",
-      "sending": "Gönderiliyor…"
+      "sending": "Gönderiliyor…",
+      "loadRequest": "Taşınacak yük (talep): {kg} kg"
     },
     "prefs": {
       "tel": "Telefonla aransın",
@@ -544,6 +545,27 @@
       "Hesap föyü",
       "Malzeme listesi"
     ],
-    "imageAlt": "Palet Atölyesi'nde tasarlanmış 1200×800 mm ahşap palet"
+    "imageAlt": "Palet Atölyesi'nde tasarlanmış 1200×800 mm ahşap palet",
+    "groupStandard": "Standart ölçüler",
+    "groupCp": "CP paletler",
+    "cpNote": "CP ölçüleri nominal taban ölçüleridir; yapı ve yükseklik teklif aşamasında netleştirilir.",
+    "length": "Uzunluk",
+    "width": "Genişlik",
+    "boards": "Üst tahta sayısı",
+    "load": "Taşınacak yük",
+    "loadUnset": "Belirtilmedi",
+    "loadHint": "Ürününüzün ağırlığını girin; uygun yapıyı teklifte öneririz.",
+    "summary": "Seçili konfigürasyon",
+    "explode": "Patlatılmış görünüm",
+    "dims": "Ölçüler",
+    "resetView": "Görünümü sıfırla",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "dragHint": "Döndürmek için sürükleyin",
+    "quoteThis": "Bu konfigürasyon için teklif iste",
+    "refine": "Atölyede detaylandır",
+    "stageLabel": "{L} × {W} mm ahşap palet, 3D görünüm",
+    "board": "Tahta {t} mm",
+    "controls": "3D görünüm kontrolleri"
   }
 }

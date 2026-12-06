@@ -478,7 +478,8 @@
       "notePlaceholder": "Load type, stacking height, export country, special requirements…",
       "cancel": "Cancel",
       "submit": "Send quote request",
-      "sending": "Sending…"
+      "sending": "Sending…",
+      "loadRequest": "Load to carry (requested): {kg} kg"
     },
     "prefs": {
       "tel": "Phone call",
@@ -544,6 +545,27 @@
       "Calculation sheet",
       "Bill of materials"
     ],
-    "imageAlt": "1200×800 mm wooden pallet designed in the Pallet Workshop"
+    "imageAlt": "1200×800 mm wooden pallet designed in the Pallet Workshop",
+    "groupStandard": "Standard sizes",
+    "groupCp": "CP pallets",
+    "cpNote": "CP sizes are nominal footprints; construction and height are confirmed with the quote.",
+    "length": "Length",
+    "width": "Width",
+    "boards": "Top boards",
+    "load": "Load to carry",
+    "loadUnset": "Not specified",
+    "loadHint": "Enter your goods' weight; we'll suggest a suitable build in the quote.",
+    "summary": "Selected configuration",
+    "explode": "Exploded view",
+    "dims": "Dimensions",
+    "resetView": "Reset view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "dragHint": "Drag to rotate",
+    "quoteThis": "Request a quote for this configuration",
+    "refine": "Refine in the Workshop",
+    "stageLabel": "{L} × {W} mm wooden pallet, 3D view",
+    "board": "Board {t} mm",
+    "controls": "3D view controls"
   }
 }

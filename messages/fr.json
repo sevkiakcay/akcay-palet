@@ -478,7 +478,8 @@
       "notePlaceholder": "Type de charge, hauteur de gerbage, pays d’export, exigences particulières…",
       "cancel": "Annuler",
       "submit": "Envoyer la demande",
-      "sending": "Envoi…"
+      "sending": "Envoi…",
+      "loadRequest": "Charge à porter (demandée) : {kg} kg"
     },
     "prefs": {
       "tel": "Par téléphone",
@@ -544,6 +545,27 @@
       "Fiche de calcul",
       "Nomenclature"
     ],
-    "imageAlt": "Palette en bois 1200×800 mm conçue dans l'Atelier palette"
+    "imageAlt": "Palette en bois 1200×800 mm conçue dans l'Atelier palette",
+    "groupStandard": "Dimensions standard",
+    "groupCp": "Palettes CP",
+    "cpNote": "Les dimensions CP sont des empreintes nominales ; la construction et la hauteur sont confirmées avec le devis.",
+    "length": "Longueur",
+    "width": "Largeur",
+    "boards": "Planches de dessus",
+    "load": "Charge à porter",
+    "loadUnset": "Non précisée",
+    "loadHint": "Indiquez le poids de vos marchandises ; nous proposerons une construction adaptée dans le devis.",
+    "summary": "Configuration choisie",
+    "explode": "Vue éclatée",
+    "dims": "Cotes",
+    "resetView": "Réinitialiser la vue",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "dragHint": "Faites glisser pour tourner",
+    "quoteThis": "Demander un devis pour cette configuration",
+    "refine": "Affiner dans l’atelier",
+    "stageLabel": "Palette en bois {L} × {W} mm, vue 3D",
+    "board": "Planche {t} mm",
+    "controls": "Commandes de la vue 3D"
   }
 }

@@ -23,6 +23,8 @@ type Props = {
   fmt: (n: number, digits?: number) => string;
   onDownloadDrawing: () => void;
   onClose: () => void;
+  /** Pre-filled note, e.g. the load requested in the home-page configurator. */
+  initialNote?: string;
 };
 
 type Phase = { k: "form" } | { k: "sending" } | { k: "sent"; no: string } | { k: "fallback"; no: string };
@@ -45,7 +47,7 @@ function readDraft(): Partial<QuoteCustomer> {
   }
 }
 
-export function QuoteDialog({ design, calc, snapshot, title, fmt, onDownloadDrawing, onClose }: Props) {
+export function QuoteDialog({ design, calc, snapshot, title, fmt, onDownloadDrawing, onClose, initialNote = "" }: Props) {
   const t = useTranslations("Workshop");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>({ k: "form" });
@@ -63,7 +65,7 @@ export function QuoteDialog({ design, calc, snapshot, title, fmt, onDownloadDraw
       pref: PREF_KEYS.includes(d.pref as PrefKey) ? (d.pref as PrefKey) : "tel",
       time: TIME_KEYS.includes(d.time as TimeKey) ? (d.time as TimeKey) : "any",
       addr: d.addr ?? "",
-      note: "",
+      note: initialNote,
     };
   });
   const [honeypot, setHoneypot] = useState("");

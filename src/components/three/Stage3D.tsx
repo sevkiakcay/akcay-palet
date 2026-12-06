@@ -11,6 +11,8 @@ type Props = {
   label: string;
   /** Called once if the GL context is lost (GPU reset, too many contexts): swap in the still fallback. */
   onContextLost?: () => void;
+  /** Called once the GL context exists and the first frame has been requested. */
+  onReady?: () => void;
   camera?: { position?: [number, number, number]; fov?: number };
   shadows?: boolean;
   className?: string;
@@ -24,13 +26,15 @@ type Props = {
  * entirely while scrolled out of view, caps the pixel ratio at 2, and reports
  * context loss so the caller can fall back to a still image.
  */
-export default function Stage3D({ children, label, onContextLost, camera, shadows = true, className, active = true }: Props) {
+export default function Stage3D({ children, label, onContextLost, onReady, camera, shadows = true, className, active = true }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const lostRef = useRef(onContextLost);
+  const readyRef = useRef(onReady);
 
   useEffect(() => {
     lostRef.current = onContextLost;
+    readyRef.current = onReady;
   });
 
   useEffect(() => {
@@ -61,6 +65,7 @@ export default function Stage3D({ children, label, onContextLost, camera, shadow
             },
             { once: true },
           );
+          requestAnimationFrame(() => readyRef.current?.());
         }}
         aria-hidden
         tabIndex={-1}

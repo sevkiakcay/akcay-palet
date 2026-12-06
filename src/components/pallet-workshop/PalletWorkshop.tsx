@@ -23,6 +23,7 @@ import {
   type Warning,
 } from "@/lib/pallet/model";
 import { designTitle, drawingLabels } from "@/lib/pallet/quote";
+import { parseWorkshopStart, type WorkshopStart } from "@/lib/pallet/configurator";
 import type { CameraKind, PalletSceneHandle } from "./PalletScene";
 import { QuoteDialog } from "./QuoteDialog";
 import { TopBoardEditor } from "./TopBoardEditor";
@@ -64,11 +65,7 @@ export function downloadText(filename: string, text: string, type: string) {
 
 type StartPreset = PresetId | "custom";
 
-function readPresetParam(): StartPreset | null {
-  const id = new URLSearchParams(window.location.search).get("preset");
-  if (id === "custom") return "custom";
-  return PRESETS.some((p) => p.id === id) ? (id as PresetId) : null;
-}
+const readSearch = () => window.location.search;
 
 function subscribeToHistory(onChange: () => void) {
   window.addEventListener("popstate", onChange);
@@ -76,17 +73,20 @@ function subscribeToHistory(onChange: () => void) {
 }
 
 /**
- * Deep links from the home page "Paletini Hazırla" section, e.g. /palet-atolyesi?preset=ind.
- * The param is read via useSyncExternalStore (no preset on the server, so hydration matches),
- * and the workshop is keyed on it: it remounts with that preset as its initial state rather
- * than patching state from an effect.
+ * Deep links from the home page, e.g. /palet-atolyesi?preset=ind, or a full quick
+ * configuration (?L=1140&W=1140&topN=7&load=900&quote=1). The query is read via
+ * useSyncExternalStore (empty on the server, so hydration matches), and the workshop is
+ * keyed on it: it remounts with that start as its initial state rather than patching
+ * state from an effect.
  */
 export function PalletWorkshop() {
-  const startPreset = useSyncExternalStore(subscribeToHistory, readPresetParam, () => null);
-  return <Workshop key={startPreset ?? "default"} startPreset={startPreset} />;
+  const search = useSyncExternalStore(subscribeToHistory, readSearch, () => "");
+  const start = useMemo(() => parseWorkshopStart(search), [search]);
+  return <Workshop key={search || "default"} start={start} />;
 }
 
-function Workshop({ startPreset }: { startPreset: StartPreset | null }) {
+function Workshop({ start }: { start: WorkshopStart | null }) {
+  const startPreset = start?.preset ?? null;
   const t = useTranslations("Workshop");
   const locale = useLocale();
   const fmt = useMemo(() => {
@@ -96,10 +96,7 @@ function Workshop({ startPreset }: { startPreset: StartPreset | null }) {
     return (n: number, digits = 0) => byDigits[Math.min(4, Math.max(0, digits))].format(n);
   }, [locale]);
 
-  const [design, setDesign] = useState<PalletDesign>(() => {
-    const p = PRESETS.find((x) => x.id === startPreset);
-    return p ? { ...BASE, ...p.d } : BASE;
-  });
+  const [design, setDesign] = useState<PalletDesign>(() => start?.design ?? BASE);
   const [preset, setPreset] = useState<StartPreset>(startPreset ?? "eu");
   const [mode, setMode] = useState<"3d" | "draw">("3d");
   const [camera, setCamera] = useState<CameraKind>("iso");
@@ -124,8 +121,22 @@ function Workshop({ startPreset }: { startPreset: StartPreset | null }) {
 
   // "Custom size" deep link: put the cursor straight into the first dimension field.
   useEffect(() => {
-    if (startPreset === "custom") document.getElementById("pw_L")?.focus({ preventScroll: true });
-  }, [startPreset]);
+    if (startPreset === "custom" && !start?.explicit) document.getElementById("pw_L")?.focus({ preventScroll: true });
+  }, [startPreset, start?.explicit]);
+
+  // "Request a quote for this configuration" from the home page: open the form once the 3D view has had a
+  // moment to draw (its snapshot goes with the request), then drop `quote=1` so a reload doesn't reopen it.
+  const autoQuote = start?.openQuote ?? false;
+  useEffect(() => {
+    if (!autoQuote) return;
+    const id = setTimeout(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("quote");
+      window.history.replaceState(window.history.state, "", url);
+      openQuoteRef.current();
+    }, 900);
+    return () => clearTimeout(id);
+  }, [autoQuote]);
 
   useEffect(() => {
     if (!blockedMsg) return;
@@ -210,6 +221,11 @@ function Workshop({ startPreset }: { startPreset: StartPreset | null }) {
     if (w.code === "topOverlap") return t("warnings.topOverlap", { pairs: w.pairs });
     return t(`warnings.${w.code}`);
   }
+
+  const openQuoteRef = useRef(openQuote);
+  useEffect(() => {
+    openQuoteRef.current = openQuote;
+  });
 
   function openQuote() {
     if (c.warns.some((w) => BLOCKING_WARNINGS.includes(w.code))) {
@@ -519,6 +535,7 @@ function Workshop({ startPreset }: { startPreset: StartPreset | null }) {
           fmt={fmt}
           onDownloadDrawing={downloadDrawing}
           onClose={() => setQuoteOpen(false)}
+          initialNote={start?.load ? t("form.loadRequest", { kg: fmt(start.load) }) : ""}
         />
       )}
     </section>

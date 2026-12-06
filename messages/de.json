@@ -478,7 +478,8 @@
       "notePlaceholder": "Ladungsart, Stapelhöhe, Exportland, Sonderwünsche…",
       "cancel": "Abbrechen",
       "submit": "Anfrage senden",
-      "sending": "Wird gesendet…"
+      "sending": "Wird gesendet…",
+      "loadRequest": "Zu tragende Last (Anfrage): {kg} kg"
     },
     "prefs": {
       "tel": "Telefonisch",
@@ -544,6 +545,27 @@
       "Berechnung",
       "Stückliste"
     ],
-    "imageAlt": "Im Paletten-Konfigurator gestaltete Holzpalette 1200×800 mm"
+    "imageAlt": "Im Paletten-Konfigurator gestaltete Holzpalette 1200×800 mm",
+    "groupStandard": "Standardmaße",
+    "groupCp": "CP-Paletten",
+    "cpNote": "CP-Maße sind nominale Grundflächen; Aufbau und Höhe werden mit dem Angebot bestätigt.",
+    "length": "Länge",
+    "width": "Breite",
+    "boards": "Deckbretter",
+    "load": "Zu tragende Last",
+    "loadUnset": "Nicht angegeben",
+    "loadHint": "Geben Sie das Gewicht Ihrer Ware an; im Angebot schlagen wir einen passenden Aufbau vor.",
+    "summary": "Gewählte Konfiguration",
+    "explode": "Explosionsansicht",
+    "dims": "Maße",
+    "resetView": "Ansicht zurücksetzen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "dragHint": "Zum Drehen ziehen",
+    "quoteThis": "Angebot für diese Konfiguration anfragen",
+    "refine": "In der Werkstatt verfeinern",
+    "stageLabel": "Holzpalette {L} × {W} mm, 3D-Ansicht",
+    "board": "Brett {t} mm",
+    "controls": "Steuerung der 3D-Ansicht"
   }
 }
