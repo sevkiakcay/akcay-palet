@@ -42,7 +42,7 @@ export function Footer() {
     <footer className="border-t border-surface-dark-foreground/10 bg-surface-dark text-surface-dark-foreground">
       <div className="mx-auto box-content max-w-[1024px] px-6 py-14">
         <div className="flex items-center">
-          <Image src="/brand/akcay-palet-logo.png" alt="Akçay Palet" width={148} height={48} className="h-12 w-auto" />
+          <Image src="/brand/akcay-palet-logo.svg" alt="Akçay Palet" width={148} height={48} className="h-12 w-auto" />
         </div>
         <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-4">
           {columns.map((col) => (

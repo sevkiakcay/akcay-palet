@@ -76,7 +76,7 @@ export function Header() {
           <Link href="/" className="flex items-center text-foreground" aria-label={t("homeLabel")}>
             {/* The badge spells the brand name; alt is empty because the link label already says it. */}
             <Image
-              src="/brand/akcay-palet-logo.png"
+              src="/brand/akcay-palet-logo.svg"
               alt=""
               width={111}
               height={36}
