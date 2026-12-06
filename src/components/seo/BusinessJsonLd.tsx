@@ -19,6 +19,7 @@ export async function BusinessJsonLd({ locale }: { locale: Locale }) {
     additionalType: "https://www.wikidata.org/wiki/Q187939",
     name: "Akçay Palet",
     url: absoluteUrl(locale),
+    logo: `${SITE_URL}/brand/akcay-palet-logo.png`,
     description: t("description"),
     inLanguage: locale,
     knowsAbout: ["Wooden pallets", "EUR/EPAL pallet dimensions", "ISPM-15 heat treatment", "Custom pallet manufacturing"],

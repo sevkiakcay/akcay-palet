@@ -73,17 +73,16 @@ export function Header() {
         )}
       >
         <nav className="mx-auto box-content flex h-11 max-w-[1024px] items-center justify-between px-4 text-[12px] font-medium">
-          <Link href="/" className="flex items-center gap-2.5 text-foreground" aria-label={t("homeLabel")}>
-            {/* Brand badge (1280×440 source); alt is empty because the link label and name text already say it. */}
+          <Link href="/" className="flex items-center text-foreground" aria-label={t("homeLabel")}>
+            {/* The badge spells the brand name; alt is empty because the link label already says it. */}
             <Image
-              src="/brand/akcay-pallets-logo.png"
+              src="/brand/akcay-palet-logo.png"
               alt=""
-              width={81}
-              height={28}
+              width={111}
+              height={36}
               priority
-              className="h-7 w-auto"
+              className="h-9 w-auto"
             />
-            <span className="text-[13px] font-semibold tracking-tight">Akçay Palet</span>
           </Link>
           <ul className="hidden items-center gap-7 lg:flex">
             {NAV_LINKS.map((link) => {
