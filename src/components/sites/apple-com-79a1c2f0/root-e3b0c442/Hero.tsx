@@ -97,7 +97,7 @@ export function Hero() {
           fetchPriority="high"
           decoding="async"
           className={cn(
-            "absolute top-[27%] left-1/2 w-[min(80vw,520px)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ease-precise select-none",
+            "absolute top-[25%] left-1/2 w-[min(76vw,500px)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ease-precise select-none",
             "lg:top-[54%] lg:left-[70%] lg:w-[min(41vw,760px)] rtl:lg:left-[30%]",
             stage === "live" ? "opacity-0" : "opacity-100",
           )}

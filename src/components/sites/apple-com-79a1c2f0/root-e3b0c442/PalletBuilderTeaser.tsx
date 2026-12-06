@@ -75,7 +75,7 @@ function Slider({
         <label htmlFor={id} className="text-[13px] font-medium text-ivory/80">
           {label}
         </label>
-        <output htmlFor={id} className="font-mono text-[13px] text-ivory tabular-nums">
+        <output htmlFor={id} className="font-mono text-[13px] text-ivory tabular-nums [direction:ltr] [unicode-bidi:isolate]">
           {display}
         </output>
       </div>

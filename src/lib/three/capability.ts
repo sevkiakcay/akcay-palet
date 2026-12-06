@@ -12,18 +12,23 @@ let cached: GlSupport | null = null;
 /** Whether a canvas can get a WebGL context, and whether the browser warns it'd be slow (software rendering). */
 export function glSupport(): GlSupport {
   if (cached) return cached;
-  const probe = (opts: WebGLContextAttributes) => {
+  const probe = (opts: WebGLContextAttributes): GlSupport | null => {
     try {
       const c = document.createElement("canvas");
       const gl = (c.getContext("webgl2", opts) ?? c.getContext("webgl", opts)) as WebGLRenderingContext | null;
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
-      return !!gl;
+      if (!gl) return null;
+      // failIfMajorPerformanceCaveat doesn't catch every CPU rasteriser (headless Chrome's SwiftShader passes it),
+      // so also look at the renderer's name where the browser exposes it.
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer) ? "software" : "ok";
     } catch {
-      return false;
+      return null;
     }
   };
-  if (probe({ failIfMajorPerformanceCaveat: true })) cached = "ok";
-  else cached = probe({}) ? "software" : "none";
+  const fast = probe({ failIfMajorPerformanceCaveat: true });
+  cached = fast ?? (probe({}) ? "software" : "none");
   return cached;
 }
 
