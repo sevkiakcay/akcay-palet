@@ -15,7 +15,7 @@ generated or stock material as `source: "facility"`.
 |---|---|---|---|
 | `palletModel` | Hero intro | WebGL available | Procedural pallet |
 | `still` | Hero, configurator, production stage | Always, before the 3D loads, and instead of it | — (exists) |
-| `heroFilm` | Hero | No WebGL, software renderer, or Save-Data | Still image |
+| `heroFilm` | Hero background (replaces the 3D assembly intro) | Always, once the page is idle; not with reduced motion or Save-Data | Poster frame |
 | `process.sourcing` … `process.logistics` | Production story, chapters 1–8 | That chapter is on screen | 3D stage for that chapter |
 
 ## Labelling: real or illustrative
@@ -92,6 +92,24 @@ Use `"facility"` only if the model is a scan or a CAD export of Akçay Palet's r
 node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio.webp").resize(w).avif({quality:55}).toFile(`hero-studio-${w}.avif`);s("hero-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`hero-studio-${w}.webp`)}'
 ```
 
+## Hero film (in use)
+
+`public/cinematic/hero/film-{1080,720}.{webm,mp4}` and `film-poster-{640,1000,1400,1920}.{avif,webp}`,
+registered as `heroFilm` with `source: "concept"` (label "Temsili görsel"). It is made from an
+AI-generated 3.9 s clip:
+
+- Frames 0–59 cut: hands smear and the pallet morphs to another angle mid-shot.
+- Frames 60–93 (the steady nailing shot) slowed to 0.5× with motion interpolation, then played
+  forward and back: a seamless 5.4 s loop.
+- The block faces carried EPAL/IPPC-style stamps: the lower band is blurred and darkened (it reads
+  as shallow depth of field), and the end block gets a small soft blur.
+- No audio. VP9 (CRF 37) and H.264 (CRF 25/27, `+faststart`): 700 KB / 1.16 MB at 1080p,
+  400 KB / 430 KB at 720p. Screens ≥ 1024 px get 1080p.
+
+The hero shows a pause button while the film plays (WCAG 2.2.2). On RTL pages the shot is mirrored on
+wide screens so the craftsman stays clear of the copy. Replace it with facility footage when there is
+some (`source: "facility"`).
+
 ## Retired files (kept, not used)
 
 `public/cinematic/hero/hero-720.mp4`, `hero-1080.mp4`, `hero-poster.webp`
@@ -115,7 +133,7 @@ None of these exist yet. The site uses the fallback shown.
 | 6 | Dimension and moisture inspection | `process.inspection` | Facility footage | 3D scan plane and dimensions |
 | 7 | Warehouse stacks, forklift | `process.warehouse` | Facility footage | 3D racking |
 | 8 | Truck or container loading | `process.logistics` | Facility footage | 3D container |
-| 9 | Pre-rendered hero film (assembly → brand) | `heroFilm` | Blender render of the procedural model or the real GLB (`concept`) | Still image |
+| 9 | Real hero film from the facility | `heroFilm` | Facility footage | AI-based concept film (see above) |
 | 10 | Pallet GLB (scan/CAD of the EUR 1200 × 800) | `palletModel` | Blender/CAD (`facility` only if it is the real product) | Procedural model |
 | 11 | Open Graph image without certification marks | `src/lib/seo.ts` | Render of the procedural pallet plus wordmark, 1200 × 630 | Current `hero-og.jpg` (shows marks; replace) |
 | 12 | Proof that Akçay Palet may use "EPAL" | Products copy ("EUR/EPAL ölçü standardı") | Licence document | Copy unchanged; see report |
