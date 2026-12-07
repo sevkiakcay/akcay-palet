@@ -26,6 +26,13 @@ export type VideoAsset = {
   source: MediaSource;
 };
 
+export type HeroFilmAsset = {
+  sources: { minWidth: number; webm: string; mp4: string }[];
+  /** `${base}-${width}.{avif,webp}` */
+  poster: { base: string; widths: number[]; width: number; height: number };
+  source: MediaSource;
+};
+
 export type ModelAsset = {
   /** glTF binary in `public/models/`. Metres, +Y up, centred on x/z, resting on y = 0. */
   url: string;
@@ -66,12 +73,35 @@ export const MEDIA = {
   },
 
   /**
-   * Pre-rendered hero film for devices that should not run WebGL (it would
-   * replace the still there). The earlier hero-720/1080.mp4 and
-   * hero-poster.webp in public/cinematic/hero/ are retired: their frames show
-   * EPAL/IPPC-style marks that Akçay Palet has not documented the right to use.
+   * Background film of the hero: a muted loop that replaces the 3D assembly intro.
+   * Made from an AI-generated clip (so `concept`, labelled "Temsili görsel"): the
+   * morphing first 2.5 s were cut, the clean nailing shot slowed to half speed and
+   * played forward-then-back as a seamless 5.4 s loop, and the block faces, which
+   * carried EPAL/IPPC-style stamps, blurred. Sources are picked by `minWidth`
+   * (first match wins). The earlier hero-720/1080.mp4 and hero-poster.webp stay
+   * retired for the same stamp reason.
    */
-  heroFilm: null as VideoAsset | null,
+  heroFilm: {
+    sources: [
+      {
+        minWidth: 1024,
+        webm: "/cinematic/hero/film-1080.webm",
+        mp4: "/cinematic/hero/film-1080.mp4",
+      },
+      {
+        minWidth: 0,
+        webm: "/cinematic/hero/film-720.webm",
+        mp4: "/cinematic/hero/film-720.mp4",
+      },
+    ],
+    poster: {
+      base: "/cinematic/hero/film-poster",
+      widths: [640, 1000, 1400, 1920],
+      width: 1920,
+      height: 1080,
+    },
+    source: "concept",
+  } as HeroFilmAsset | null,
 
   /** Footage per production chapter; `null` keeps the 3D stage for that chapter. */
   process: {
