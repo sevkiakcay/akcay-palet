@@ -91,7 +91,7 @@ export function ProcessShowcase() {
     const list = listRef.current;
     const section = sectionRef.current;
     if (!list || !section) return;
-    const ctx = gsap.context(() => {
+    const ctx = gsap.context((self) => {
       ScrollTrigger.create({
         trigger: list,
         start: "top 62%",
@@ -120,8 +120,10 @@ export function ProcessShowcase() {
         });
         // Each chapter: number fades up, the title rises line by line from behind a mask, then the copy.
         // Split lazily, once the story is near: splitting eight titles at page load cost main-thread time.
+        // Use the context argument, not `ctx`: if the page opens already scrolled past the start (reload,
+        // anchor link), onEnter fires synchronously while `ctx` is still being assigned.
         const setupChapters = () =>
-          ctx.add(() =>
+          self.add(() =>
             gsap.utils
               .toArray<HTMLElement>("[data-chapter]")
               .forEach((chapter) => {
