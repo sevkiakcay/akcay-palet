@@ -73,19 +73,18 @@ export function Header() {
         )}
       >
         <nav className="mx-auto box-content flex h-11 max-w-[1024px] items-center justify-between px-4 text-[12px] font-medium">
-          <Link href="/" className="flex items-center gap-2.5 text-foreground" aria-label={t("homeLabel")}>
-            {/* Brand badge (1280×440 source); alt is empty because the link label and name text already say it. */}
+          <Link href="/" className="flex items-center text-foreground" aria-label={t("homeLabel")}>
+            {/* The badge spells the brand name; alt is empty because the link label already says it. */}
             <Image
-              src="/brand/akcay-pallets-logo.png"
+              src="/brand/akcay-palet-logo.svg"
               alt=""
-              width={81}
-              height={28}
+              width={111}
+              height={36}
               priority
-              className="h-7 w-auto"
+              className="h-9 w-auto"
             />
-            <span className="text-[13px] font-semibold tracking-tight">Akçay Palet</span>
           </Link>
-          <ul className="hidden items-center gap-7 md:flex">
+          <ul className="hidden items-center gap-7 lg:flex">
             {NAV_LINKS.map((link) => {
               const current = !("hash" in link.href) && pathname === link.href.pathname;
               return (
@@ -115,7 +114,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((v) => !v)}
-              className="-me-2.5 flex h-10 w-10 items-center justify-center text-foreground/80 md:hidden"
+              className="-me-2.5 flex h-10 w-10 items-center justify-center text-foreground/80 lg:hidden"
             >
               {/* Three bars that fold into an ×. */}
               <span aria-hidden className="relative h-3.5 w-[18px]">
@@ -131,7 +130,7 @@ export function Header() {
           id="mobile-menu"
           inert={!menuOpen}
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 ease-precise motion-reduce:transition-none md:hidden",
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-precise motion-reduce:transition-none lg:hidden",
             menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >

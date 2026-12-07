@@ -86,7 +86,7 @@ export function ProductSpecs() {
         {/* Decorative hairline across full width */}
         <div data-spec-line className="mb-12 h-px bg-border md:mb-16" />
 
-        <div className="grid gap-10 md:grid-cols-[minmax(0,380px)_1fr] md:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-16">
           <div>
             <p
               data-spec-eyebrow
@@ -132,11 +132,11 @@ export function ProductSpecs() {
                   data-spec-row
                   className="border-b border-border/50 text-foreground transition-colors duration-200 hover:bg-foreground/[0.02]"
                 >
-                  <td className="py-4 ps-2 pe-4 font-medium whitespace-nowrap">{row.product}</td>
+                  <td className="py-4 ps-2 pe-4 font-medium">{row.product}</td>
                   <td className="py-4 pe-4 font-mono text-[13px] whitespace-nowrap [font-variant-numeric:tabular-nums]">
                     {row.size}
                   </td>
-                  <td className="py-4 pe-4 whitespace-nowrap text-muted-foreground">{row.heat}</td>
+                  <td className="py-4 pe-4 text-muted-foreground">{row.heat}</td>
                   <td className="py-4 pe-2 text-muted-foreground">{row.use}</td>
                 </tr>
               ))}

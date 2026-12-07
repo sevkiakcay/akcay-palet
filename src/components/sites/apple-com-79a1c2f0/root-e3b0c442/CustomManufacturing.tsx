@@ -40,13 +40,6 @@ export function CustomManufacturing() {
         stagger: 0.1,
         scrollTrigger: { trigger: "[data-custom-list]", start: "top 80%" },
       });
-
-      // Hairline draw for each divider
-      gsap.from("[data-custom-list] .divide-y > * + *::before", {
-        scaleX: 0,
-        duration: 0.8,
-        ease: "power2.inOut",
-      });
     }, section);
 
     return () => ctx.revert();

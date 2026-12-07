@@ -41,10 +41,8 @@ export function Footer() {
   return (
     <footer className="border-t border-surface-dark-foreground/10 bg-surface-dark text-surface-dark-foreground">
       <div className="mx-auto box-content max-w-[1024px] px-6 py-14">
-        <div className="flex items-center gap-3 text-[13px] font-semibold tracking-tight">
-          {/* Same 1280×440 badge as the header; its black plate melts into the footer surface. */}
-          <Image src="/brand/akcay-pallets-logo.png" alt="" width={93} height={32} className="h-8 w-auto" />
-          Akçay Palet
+        <div className="flex items-center">
+          <Image src="/brand/akcay-palet-logo.svg" alt="Akçay Palet" width={148} height={48} className="h-12 w-auto" />
         </div>
         <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-4">
           {columns.map((col) => (
