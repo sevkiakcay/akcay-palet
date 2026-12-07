@@ -1,0 +1,61 @@
+/*
+ * Latin Extended-A cut-downs of the latin-ext faces fontsource ships.
+ *
+ * Turkish needs only a handful of latin-ext letters (Ğ ğ İ Ş ş), but asking for
+ * any one of them pulls in fontsource's whole latin-ext file (Vietnamese, IPA,
+ * …): 85 KB for Inter alone, on every Turkish page. These files keep just
+ * U+0100–017F plus Romanian ș/ț, about a sixth of the size.
+ *
+ * Imported after the fontsource CSS, so for these code points the browser
+ * tries these faces first; the full latin-ext files still download if a page
+ * ever renders a character outside this range. ı, Œ and œ are left to
+ * fontsource's latin files, which already contain them.
+ *
+ * Regenerate with fonttools:
+ *   pyftsubset <fontsource latin-ext woff2> --unicodes=U+0100-017F,U+0218-021B \
+ *     --flavor=woff2 --layout-features='*' --output-file=<name>.woff2
+ */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./inter-turkish-wght.woff2") format("woff2-variations");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./geist-mono-turkish-wght.woff2") format("woff2-variations");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("./space-grotesk-turkish-500.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./space-grotesk-turkish-600.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./space-grotesk-turkish-700.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}

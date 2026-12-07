@@ -1,46 +1,57 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { isRtl, type Locale } from "@/i18n/routing";
+import { capability } from "@/lib/three/capability";
+import { cn } from "@/lib/utils";
+import { StudioStill } from "@/components/three/StudioStill";
+import type { HeroIntroControl, HeroIntroState } from "@/components/three/HeroAssembly";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const VIDEO_BASE = "/cinematic/hero";
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const HeroAssembly = dynamic(() => import("@/components/three/HeroAssembly"), { ssr: false });
 
-function subscribeReducedMotion(onChange: () => void) {
-  const mq = window.matchMedia(REDUCED_MOTION);
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const DESKTOP = "(min-width: 1024px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP);
   mq.addEventListener("change", onChange);
   return () => mq.removeEventListener("change", onChange);
 }
 
+type Stage = "still" | "loading" | "live";
+
 export function Hero() {
   const t = useTranslations("Hero");
   const tc = useTranslations("Common");
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const rtl = isRtl(useLocale() as Locale);
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-  const [paused, setPaused] = useState(false);
-  const stopped = paused || reducedMotion;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const controlRef = useRef<HeroIntroControl | null>(null);
+  const [stage, setStage] = useState<Stage>("still");
+  const [intro, setIntro] = useState<HeroIntroState | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  // Desktop: the pallet sits beside the copy. Phones/tablets: in its own band above it.
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
 
+  // The 3D intro is an enhancement: start it once the page is idle, and only where it will run well.
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (paused || window.matchMedia(REDUCED_MOTION).matches) {
-      video.pause();
-      return;
+    if (capability() !== "ok") return;
+    const start = () => setStage((s) => (s === "still" ? "loading" : s));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
     }
-    video.play().catch(() => setPaused(true));
-  }, [paused, reducedMotion]);
+    const id = setTimeout(start, 600);
+    return () => clearTimeout(id);
+  }, []);
 
-  // GSAP entrance animation
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
     const section = sectionRef.current;
@@ -48,154 +59,164 @@ export function Hero() {
     if (!section || !content) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.3 });
+      // Movement only, no fading: headline and CTAs are readable and clickable from the first paint.
+      const tl = gsap.timeline({ delay: 0.15 });
+      tl.from("[data-hero-title] .word", { y: 38, duration: 1, ease: "power3.out", stagger: 0.07 })
+        .from("[data-hero-subtitle]", { y: 22, duration: 0.8, ease: "power3.out" }, "-=0.75")
+        .from("[data-hero-cta] > *", { y: 16, duration: 0.7, ease: "power3.out", stagger: 0.08 }, "-=0.6")
+        .from("[data-hero-spec] > *", { autoAlpha: 0, x: rtl ? 12 : -12, duration: 0.6, stagger: 0.12 }, 1.4);
 
-      // Eyebrow
-      tl.from("[data-hero-eyebrow]", {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-
-      // Title words stagger
-      tl.from("[data-hero-title] .word", {
-        y: 60,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-        stagger: 0.08,
-      }, "-=0.5");
-
-      // Subtitle
-      tl.from("[data-hero-subtitle]", {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      }, "-=0.6");
-
-      // CTA buttons
-      tl.from("[data-hero-cta] > *", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power3.out",
-        stagger: 0.1,
-      }, "-=0.4");
-
-      // Parallax on scroll — content moves up faster than background
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "bottom top",
         scrub: true,
         onUpdate: (self) => {
-          if (content) {
-            gsap.set(content, { y: self.progress * 120 });
-          }
-          if (videoRef.current) {
-            gsap.set(videoRef.current, { y: self.progress * 60 });
-          }
+          gsap.set(content, { y: self.progress * 110 });
+          if (stageRef.current) gsap.set(stageRef.current, { y: self.progress * -50 });
         },
       });
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [rtl]);
 
-  // Split title into words for stagger animation
   const titleWords = t("title").split(" ");
+  const spec = [t("annotations.size"), t("annotations.heat"), t("annotations.custom")];
 
   return (
     <section
       ref={sectionRef}
       id="ahsap-palet"
-      className="film-grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-surface-dark px-6 pt-[120px] pb-20 text-surface-dark-foreground"
+      className="film-grain relative flex min-h-[100svh] flex-col overflow-hidden bg-graphite text-ivory"
     >
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover object-[65%_center] md:object-center"
-        poster={`${VIDEO_BASE}/hero-poster.webp`}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
-        tabIndex={-1}
-      >
-        <source media="(min-width: 768px)" src={`${VIDEO_BASE}/hero-1080.mp4`} type="video/mp4" />
-        <source src={`${VIDEO_BASE}/hero-720.mp4`} type="video/mp4" />
-      </video>
-
+      {/* Studio floor glow behind the pallet. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,6,0.78)_0%,rgba(10,8,6,0.45)_38%,rgba(10,8,6,0.55)_70%,var(--surface-dark)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_42%_at_50%_34%,rgba(214,150,96,0.13),transparent_72%)] lg:bg-[radial-gradient(42%_55%_at_70%_56%,rgba(214,150,96,0.13),transparent_72%)] rtl:lg:bg-[radial-gradient(42%_55%_at_30%_56%,rgba(214,150,96,0.13),transparent_72%)]"
       />
-      <div aria-hidden className="letterbox letterbox-top" />
-      <div aria-hidden className="letterbox letterbox-bottom" />
 
-      <div ref={contentRef} className="relative z-20 mx-auto max-w-[960px] text-center">
-        <p
-          data-hero-eyebrow
-          className="text-[11px] font-semibold tracking-[0.3em] text-surface-dark-foreground/60 uppercase md:text-[12px]"
-        >
-          Akçay Palet
-        </p>
-        <h1
-          data-hero-title
-          className="font-heading mt-5 text-[clamp(42px,8vw,100px)] leading-[0.98] font-bold tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]"
-        >
-          {titleWords.map((word, i) => (
-            <span key={i} className="word inline-block">
-              {word}
-              {i < titleWords.length - 1 && " "}
-            </span>
-          ))}
-        </h1>
-        <p
-          data-hero-subtitle
-          className="mx-auto mt-5 max-w-[560px] text-[16px] leading-relaxed text-surface-dark-foreground/75 md:text-[19px]"
-        >
-          {t("subtitle")}
-        </p>
+      {/* Below lg the stage is a fixed-height band between the header and the copy (in flow, so the copy never
+          sits on the pallet, even on short phones, and the copy is top-aligned under it, so a late web font
+          can't move it); from lg up it fills the section behind the copy. */}
+      <div ref={stageRef} className="relative mt-[100px] h-[clamp(150px,34svh,340px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+        <StudioStill
+          sizes="(min-width: 1024px) min(41vw, 760px), min(76vw, 500px)"
+          fetchPriority="high"
+          className={cn(
+            "absolute top-1/2 left-1/2 h-auto max-h-[88%] w-auto max-w-[min(80vw,520px)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ease-precise select-none",
+            "lg:top-[54%] lg:left-[70%] lg:max-h-none lg:w-[min(41vw,760px)] lg:max-w-none rtl:lg:left-[30%]",
+            stage === "live" ? "opacity-0" : "opacity-100",
+          )}
+        />
+        {stage !== "still" && (
+          <HeroAssembly
+            label={t("canvasLabel")}
+            rtl={rtl}
+            framing={desktop ? "side" : "center"}
+            controlRef={controlRef}
+            onReady={() => setStage("live")}
+            onState={setIntro}
+            onReveal={setRevealed}
+            onContextLost={() => {
+              setStage("still");
+              setIntro(null);
+              setRevealed(false);
+            }}
+          />
+        )}
+        {/* Brand reveal under the finished pallet (wide screens; on phones the headline sits right below it).
+            Decorative: the heading already names the company. */}
         <div
-          data-hero-cta
-          className="mt-10 flex flex-wrap items-center justify-center gap-4 text-[15px] font-medium"
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-[76%] left-[70%] hidden -translate-x-1/2 flex-col items-center gap-2 transition duration-700 ease-precise select-none lg:flex rtl:left-[30%]",
+            stage === "live" && revealed ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+          )}
         >
-          <a
-            href="#iletisim"
-            className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
-          >
-            {tc("quote")}
-          </a>
-          <a
-            href="#uretim-sureci"
-            className="rounded-full border border-surface-dark-foreground/25 bg-white/5 px-7 py-3.5 text-surface-dark-foreground backdrop-blur-sm transition duration-300 hover:border-surface-dark-foreground/50 hover:bg-white/10 active:scale-[0.97]"
-          >
-            {tc("explore")}
-          </a>
+          <span
+            className={cn(
+              "h-px w-24 origin-center bg-industrial transition-transform delay-150 duration-700 ease-precise lg:w-40",
+              stage === "live" && revealed ? "scale-x-100" : "scale-x-0",
+            )}
+          />
+          <span className="font-heading text-[13px] font-semibold tracking-[0.42em] text-ivory/90 lg:text-[15px]">AKÇAY PALET</span>
+          <span className="font-mono text-[10px] tracking-[0.18em] text-ivory/45 [direction:ltr]">1200 × 800 mm</span>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2">
-        <div className="flex h-10 w-6 items-start justify-center rounded-full border border-surface-dark-foreground/20 pt-2">
-          <div className="h-2 w-0.5 animate-bounce rounded-full bg-surface-dark-foreground/40" />
+      {/* Keeps the copy legible where it overlaps the stage. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-graphite via-graphite/55 via-45% to-transparent to-75% lg:bg-linear-to-r lg:via-graphite/40 lg:via-35% lg:to-55% rtl:lg:bg-linear-to-l"
+      />
+      {/* Cinematic bars on wide screens only: on phones the section's height follows the copy, so a bar pinned
+          to its bottom edge would move whenever a web font changes how the copy wraps. */}
+      <div aria-hidden className="letterbox letterbox-top max-lg:hidden" />
+      <div aria-hidden className="letterbox letterbox-bottom max-lg:hidden" />
+
+      <div
+        ref={contentRef}
+        className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-start px-6 pt-4 pb-28 lg:justify-center lg:px-10 lg:pt-[140px] lg:pb-24"
+      >
+        <div className="max-w-[560px]">
+          {/* Fixed line height: with `normal` the line box follows the font's metrics and grows when a web font (e.g. Noto Sans Arabic) swaps in, moving the headline. */}
+          <p className="text-[11px] leading-4 font-semibold tracking-[0.3em] text-ivory/60 uppercase md:text-[12px]">Akçay Palet</p>
+          <h1
+            data-hero-title
+            className="font-heading mt-5 text-[clamp(40px,6.6vw,92px)] leading-[0.98] font-bold tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]"
+          >
+            {titleWords.map((word, i) => (
+              // The space sits between the spans: trailing whitespace inside an inline-block collapses.
+              <Fragment key={i}>
+                <span className="word inline-block">{word}</span>
+                {i < titleWords.length - 1 && " "}
+              </Fragment>
+            ))}
+          </h1>
+          <p data-hero-subtitle className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-ivory/75 md:text-[18px]">
+            {t("subtitle")}
+          </p>
+          <div data-hero-cta className="mt-9 flex flex-wrap items-center gap-3 text-[15px] font-medium">
+            <a
+              href="#iletisim"
+              className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+            >
+              {tc("quote")}
+            </a>
+            <a
+              href="#uretim-sureci"
+              className="rounded-full border border-ivory/25 bg-white/5 px-7 py-3.5 text-ivory backdrop-blur-sm transition duration-300 hover:border-ivory/50 hover:bg-white/10 active:scale-[0.97]"
+            >
+              {tc("explore")}
+            </a>
+          </div>
+          <ul data-hero-spec className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ivory/60 uppercase">
+            {spec.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span aria-hidden className="h-1 w-1 rounded-full bg-industrial" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      {!reducedMotion && (
+      {/* Skip/replay sits on the stage band's corner on phones, so it's on screen while the intro plays. */}
+      {stage === "live" && intro && (
         <button
           type="button"
-          onClick={() => setPaused((v) => !v)}
-          aria-label={stopped ? t("play") : t("pause")}
-          aria-pressed={paused}
-          className="absolute end-4 bottom-4 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition duration-200 hover:bg-black/65 active:scale-95"
+          onClick={() => (intro === "playing" ? controlRef.current?.skip() : controlRef.current?.replay())}
+          className="absolute end-4 top-[calc(100px_+_clamp(150px,34svh,340px)_-_2.75rem)] z-40 flex items-center gap-2 lg:top-auto lg:bottom-4 rounded-full bg-black/45 px-4 py-2 text-[12px] font-medium text-white backdrop-blur-sm transition duration-200 hover:bg-black/65 active:scale-95"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="currentColor">
-            {stopped ? <path d="M8 5.5v13l11-6.5-11-6.5Z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden fill="currentColor">
+            {intro === "playing" ? (
+              <path d="M5 5.5v13l8.5-6.5L5 5.5Zm9 0v13l8.5-6.5L14 5.5Z" />
+            ) : (
+              <path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" />
+            )}
           </svg>
+          {intro === "playing" ? t("skip") : t("replay")}
         </button>
       )}
     </section>

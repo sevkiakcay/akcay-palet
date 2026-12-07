@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Link } from "@/i18n/navigation";
 import { CtaArrow } from "../shared/CtaArrow";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -106,13 +107,22 @@ export function ProductSpecs() {
             >
               {t("body")}
             </p>
-            <a
-              href="#iletisim"
-              className="group mt-8 inline-flex items-center gap-2 rounded-full border border-foreground/15 px-6 py-3 text-[14px] font-medium text-foreground transition duration-300 hover:border-primary hover:text-primary"
-            >
-              {tc("quote")}
-              <CtaArrow />
-            </a>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#iletisim"
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[14px] font-medium text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
+              >
+                {tc("quote")}
+                <CtaArrow />
+              </a>
+              <Link
+                href="/products"
+                className="group inline-flex items-center gap-2 rounded-full border border-foreground/15 px-6 py-3 text-[14px] font-medium text-foreground transition duration-300 hover:border-primary hover:text-primary active:scale-[0.97]"
+              >
+                {tc("exploreProducts")}
+                <CtaArrow />
+              </Link>
+            </div>
           </div>
 
           {/* Desktop table */}

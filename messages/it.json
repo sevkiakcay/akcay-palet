@@ -7,7 +7,10 @@
     "skipToContent": "Vai al contenuto",
     "quote": "Richiedi un preventivo",
     "explore": "Scopri la produzione",
-    "language": "Lingua"
+    "language": "Lingua",
+    "exploreProducts": "Scopri i prodotti",
+    "customSolutions": "Pallet su misura",
+    "contactSales": "Contatta le vendite"
   },
   "Header": {
     "announcement": "Per i tuoi pallet in legno, lavora direttamente con il produttore.",
@@ -36,7 +39,8 @@
     },
     "replay": "Riproduci di nuovo",
     "pause": "Metti in pausa il video di sfondo",
-    "play": "Riproduci il video di sfondo"
+    "play": "Riproduci il video di sfondo",
+    "skip": "Salta l’intro"
   },
   "Transition": {
     "title": "Produciamo più che pallet.",
@@ -121,19 +125,39 @@
   },
   "Process": {
     "eyebrow": "Il nostro processo produttivo",
-    "title": "Dalla misura al trattamento termico, una produzione controllata.",
+    "title": "Dal legname alla spedizione, una produzione controllata.",
     "steps": [
       {
-        "title": "Taglio e sagomatura",
-        "desc": "Tagliamo e sagomiamo il legname secondo le misure del tuo ordine."
+        "title": "Approvvigionamento",
+        "desc": "Acquistiamo il legname da fornitori adatti alle misure e alla qualità richieste da ogni ordine."
       },
       {
-        "title": "Assemblaggio e chiodatura",
-        "desc": "Uniamo le tavole con tolleranze adeguate al carico."
+        "title": "Preparazione del legname",
+        "desc": "Il legname in arrivo viene controllato per umidità e difetti, portato a misura e stoccato in cataste con listelli."
       },
       {
-        "title": "Trattamento termico e controllo",
-        "desc": "I pallet per l'export ricevono un trattamento termico conforme a ISPM-15 e un controllo dimensionale."
+        "title": "Taglio di precisione",
+        "desc": "Tavole, blocchetti e traverse vengono tagliati alle misure dell'ordine, con controllo delle tolleranze alla sega."
+      },
+      {
+        "title": "Assemblaggio & chiodatura",
+        "desc": "I pezzi vengono uniti strato per strato e fissati con una chiodatura adatta al carico."
+      },
+      {
+        "title": "Trattamento termico & essiccazione",
+        "desc": "I pallet per l'export sono trattati termicamente secondo l'ISPM-15: il cuore del legno resta sopra i 56 °C per almeno 30 minuti."
+      },
+      {
+        "title": "Controllo qualità & misure",
+        "desc": "I pallet vengono controllati per misure, squadratura e chiodature; i pezzi fuori tolleranza vengono scartati."
+      },
+      {
+        "title": "Magazzino",
+        "desc": "I pallet finiti vengono suddivisi per tipo e ordine e impilati fino alla consegna."
+      },
+      {
+        "title": "Spedizione",
+        "desc": "I pallet vengono preparati per la consegna nazionale o il carico per l'export e caricati sul mezzo."
       }
     ],
     "checkpointsTitle": "I nostri punti di controllo",
@@ -142,7 +166,15 @@
       "Controllo dell'umidità",
       "Tenuta di chiodi e giunzioni",
       "Monitoraggio della temperatura di trattamento"
-    ]
+    ],
+    "stageLabel": "Racconto 3D del processo di produzione dei pallet",
+    "heatReadout": "Cuore ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Animazione 3D illustrativa",
+      "concept": "Immagini illustrative",
+      "facility": "Girato nel nostro stabilimento"
+    },
+    "ctaTitle": "Pianifichiamo insieme la vostra produzione."
   },
   "Why": {
     "title": "Perché Akçay Palet.",
@@ -477,7 +509,8 @@
       "notePlaceholder": "Tipo di carico, altezza di impilamento, paese di esportazione, richieste particolari…",
       "cancel": "Annulla",
       "submit": "Invia la richiesta",
-      "sending": "Invio in corso…"
+      "sending": "Invio in corso…",
+      "loadRequest": "Carico sul pallet: circa {kg} kg"
     },
     "prefs": {
       "tel": "Telefonata",
@@ -543,6 +576,31 @@
       "Scheda di calcolo",
       "Distinta materiali"
     ],
-    "imageAlt": "Pallet in legno 1200×800 mm progettato nel Configuratore pallet"
+    "imageAlt": "Pallet in legno 1200×800 mm progettato nel Configuratore pallet",
+    "groupStandard": "Misure standard",
+    "groupCp": "Pallet CP",
+    "cpNote": "Le misure CP sono impronte nominali; struttura e altezza vengono confermate con il preventivo.",
+    "length": "Lunghezza",
+    "width": "Larghezza",
+    "boards": "Tavole superiori",
+    "load": "Carico da trasportare",
+    "loadUnset": "Non indicato",
+    "loadHint": "Scegli il peso che il pallet dovrà portare; nel preventivo consiglieremo una struttura adatta.",
+    "summary": "La tua selezione",
+    "explode": "Vista esplosa",
+    "dims": "Quote",
+    "resetView": "Ripristina vista",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "dragHint": "Trascina per ruotare",
+    "quoteThis": "Richiedi un preventivo per questo pallet",
+    "refine": "Perfeziona nel Configuratore pallet",
+    "stageLabel": "Pallet in legno {L} × {W} mm, vista 3D",
+    "board": "Tavola {t} mm",
+    "controls": "Comandi della vista 3D",
+    "construction": "Struttura",
+    "wood": "Legno",
+    "components": "Componenti",
+    "componentsHint": "Tocca un componente per evidenziarlo nella vista 3D."
   }
 }

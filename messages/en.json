@@ -7,7 +7,10 @@
     "skipToContent": "Skip to content",
     "quote": "Get a Quote",
     "explore": "Explore Production",
-    "language": "Language"
+    "language": "Language",
+    "exploreProducts": "Explore Products",
+    "customSolutions": "Custom Pallet Solutions",
+    "contactSales": "Contact Sales"
   },
   "Header": {
     "announcement": "Work directly with the manufacturer for your wooden pallet needs.",
@@ -36,7 +39,8 @@
     },
     "replay": "Replay",
     "pause": "Pause background video",
-    "play": "Play background video"
+    "play": "Play background video",
+    "skip": "Skip intro"
   },
   "Transition": {
     "title": "We Produce More Than Pallets.",
@@ -121,19 +125,39 @@
   },
   "Process": {
     "eyebrow": "Our Production Process",
-    "title": "From measurement to heat treatment, controlled production.",
+    "title": "From timber to shipment, controlled production.",
     "steps": [
       {
-        "title": "Cutting & Shaping",
-        "desc": "We cut and shape the timber to the dimensions of your order."
+        "title": "Raw material sourcing",
+        "desc": "We source timber from suppliers that meet each order's size and quality needs."
       },
       {
-        "title": "Assembly & Nailing",
-        "desc": "We join the boards with tolerances suited to the load."
+        "title": "Timber preparation",
+        "desc": "Incoming timber is checked for moisture and defects, cut to stock sizes and rested in stickered stacks."
       },
       {
-        "title": "Heat Treatment & Inspection",
-        "desc": "Export pallets receive ISPM-15 compliant heat treatment and dimensional checks."
+        "title": "Precision cutting",
+        "desc": "Deck boards, blocks and stringer boards are cut to the order's dimensions, with tolerances checked at the saw."
+      },
+      {
+        "title": "Assembly & nailing",
+        "desc": "Parts are joined layer by layer and fixed with a nailing pattern suited to the load."
+      },
+      {
+        "title": "Heat treatment & drying",
+        "desc": "Export pallets are heat-treated in line with ISPM-15: the wood's core is held above 56 °C for at least 30 minutes."
+      },
+      {
+        "title": "Quality & dimensional check",
+        "desc": "Pallets are checked for dimensions, squareness and nail joints; out-of-tolerance parts are set aside."
+      },
+      {
+        "title": "Warehousing",
+        "desc": "Finished pallets are sorted by type and order and stacked, kept in order until delivery."
+      },
+      {
+        "title": "Shipping",
+        "desc": "Pallets are prepared for domestic delivery or export loading and loaded onto the vehicle."
       }
     ],
     "checkpointsTitle": "Our checkpoints",
@@ -142,7 +166,15 @@
       "Moisture content check",
       "Nail and joint strength",
       "Heat-treatment temperature monitoring"
-    ]
+    ],
+    "stageLabel": "3D walkthrough of the pallet production process",
+    "heatReadout": "Core ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Illustrative 3D animation",
+      "concept": "Illustrative footage",
+      "facility": "Filmed at our facility"
+    },
+    "ctaTitle": "Let's plan your production together."
   },
   "Why": {
     "title": "Why Akçay Palet.",
@@ -477,7 +509,8 @@
       "notePlaceholder": "Load type, stacking height, export country, special requirements…",
       "cancel": "Cancel",
       "submit": "Send quote request",
-      "sending": "Sending…"
+      "sending": "Sending…",
+      "loadRequest": "Load the pallet will carry: about {kg} kg"
     },
     "prefs": {
       "tel": "Phone call",
@@ -543,6 +576,31 @@
       "Calculation sheet",
       "Bill of materials"
     ],
-    "imageAlt": "1200×800 mm wooden pallet designed in the Pallet Workshop"
+    "imageAlt": "1200×800 mm wooden pallet designed in the Pallet Workshop",
+    "groupStandard": "Standard sizes",
+    "groupCp": "CP pallets",
+    "cpNote": "CP sizes are nominal footprints; construction and height are confirmed with the quote.",
+    "length": "Length",
+    "width": "Width",
+    "boards": "Top boards",
+    "load": "Load to carry",
+    "loadUnset": "Not specified",
+    "loadHint": "Set the weight the pallet will carry; we'll recommend a suitable build in the quote.",
+    "summary": "Your selection",
+    "explode": "Exploded view",
+    "dims": "Dimensions",
+    "resetView": "Reset view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "dragHint": "Drag to rotate",
+    "quoteThis": "Request a quote for this configuration",
+    "refine": "Refine in the Pallet Workshop",
+    "stageLabel": "{L} × {W} mm wooden pallet, 3D view",
+    "board": "Board {t} mm",
+    "controls": "3D view controls",
+    "construction": "Construction",
+    "wood": "Wood",
+    "components": "Components",
+    "componentsHint": "Tap a component to mark it in the 3D view."
   }
 }

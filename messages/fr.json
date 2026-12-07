@@ -7,7 +7,10 @@
     "skipToContent": "Aller au contenu",
     "quote": "Demander un devis",
     "explore": "Découvrir la production",
-    "language": "Langue"
+    "language": "Langue",
+    "exploreProducts": "Voir les produits",
+    "customSolutions": "Palettes sur mesure",
+    "contactSales": "Contacter le service commercial"
   },
   "Header": {
     "announcement": "Pour vos palettes en bois, travaillez directement avec le fabricant.",
@@ -36,7 +39,8 @@
     },
     "replay": "Rejouer",
     "pause": "Mettre la vidéo d’arrière-plan en pause",
-    "play": "Lire la vidéo d’arrière-plan"
+    "play": "Lire la vidéo d’arrière-plan",
+    "skip": "Passer l’intro"
   },
   "Transition": {
     "title": "Nous produisons plus que des palettes.",
@@ -121,19 +125,39 @@
   },
   "Process": {
     "eyebrow": "Notre processus de production",
-    "title": "De la mesure au traitement thermique, une production maîtrisée.",
+    "title": "Du bois à l'expédition, une production maîtrisée.",
     "steps": [
       {
-        "title": "Découpe & façonnage",
-        "desc": "Nous découpons et façonnons le bois aux dimensions de votre commande."
+        "title": "Approvisionnement",
+        "desc": "Nous achetons le bois auprès de fournisseurs adaptés aux dimensions et à la qualité requises par chaque commande."
+      },
+      {
+        "title": "Préparation du bois",
+        "desc": "Le bois reçu est contrôlé (humidité, défauts), mis à dimension et stocké en piles baguettées."
+      },
+      {
+        "title": "Découpe de précision",
+        "desc": "Planches, dés et traverses sont coupés aux cotes de la commande, avec contrôle des tolérances à la scie."
       },
       {
         "title": "Assemblage & clouage",
-        "desc": "Nous assemblons les planches avec des tolérances adaptées à la charge."
+        "desc": "Les pièces sont assemblées couche par couche et fixées selon un clouage adapté à la charge."
       },
       {
-        "title": "Traitement thermique & contrôle",
-        "desc": "Les palettes d'export reçoivent un traitement thermique conforme NIMP 15 et un contrôle dimensionnel."
+        "title": "Traitement thermique & séchage",
+        "desc": "Les palettes export sont traitées thermiquement selon la NIMP 15 : le cœur du bois est maintenu au-dessus de 56 °C pendant au moins 30 minutes."
+      },
+      {
+        "title": "Contrôle qualité & dimensions",
+        "desc": "Les palettes sont contrôlées (cotes, équerrage, clouage) ; les pièces hors tolérance sont écartées."
+      },
+      {
+        "title": "Stockage",
+        "desc": "Les palettes finies sont triées par type et par commande, puis empilées jusqu'à la livraison."
+      },
+      {
+        "title": "Expédition",
+        "desc": "Les palettes sont préparées pour la livraison nationale ou le chargement export, puis chargées."
       }
     ],
     "checkpointsTitle": "Nos points de contrôle",
@@ -142,7 +166,15 @@
       "Contrôle du taux d'humidité",
       "Solidité des clous et assemblages",
       "Suivi de la température de traitement"
-    ]
+    ],
+    "stageLabel": "Présentation 3D du processus de fabrication des palettes",
+    "heatReadout": "Cœur ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Animation 3D illustrative",
+      "concept": "Images illustratives",
+      "facility": "Filmé dans notre usine"
+    },
+    "ctaTitle": "Planifions ensemble votre production."
   },
   "Why": {
     "title": "Pourquoi Akçay Palet.",
@@ -477,7 +509,8 @@
       "notePlaceholder": "Type de charge, hauteur de gerbage, pays d’export, exigences particulières…",
       "cancel": "Annuler",
       "submit": "Envoyer la demande",
-      "sending": "Envoi…"
+      "sending": "Envoi…",
+      "loadRequest": "Charge portée par la palette : environ {kg} kg"
     },
     "prefs": {
       "tel": "Par téléphone",
@@ -543,6 +576,31 @@
       "Fiche de calcul",
       "Nomenclature"
     ],
-    "imageAlt": "Palette en bois 1200×800 mm conçue dans l'Atelier palette"
+    "imageAlt": "Palette en bois 1200×800 mm conçue dans l'Atelier palette",
+    "groupStandard": "Dimensions standard",
+    "groupCp": "Palettes CP",
+    "cpNote": "Les dimensions CP sont des empreintes nominales ; la construction et la hauteur sont confirmées avec le devis.",
+    "length": "Longueur",
+    "width": "Largeur",
+    "boards": "Planches de dessus",
+    "load": "Charge à porter",
+    "loadUnset": "Non précisée",
+    "loadHint": "Choisissez le poids que la palette doit porter ; nous recommanderons une construction adaptée dans le devis.",
+    "summary": "Votre sélection",
+    "explode": "Vue éclatée",
+    "dims": "Cotes",
+    "resetView": "Réinitialiser la vue",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "dragHint": "Faites glisser pour tourner",
+    "quoteThis": "Demander un devis pour cette palette",
+    "refine": "Affiner dans l'Atelier palette",
+    "stageLabel": "Palette en bois {L} × {W} mm, vue 3D",
+    "board": "Planche {t} mm",
+    "controls": "Commandes de la vue 3D",
+    "construction": "Construction",
+    "wood": "Essence",
+    "components": "Composants",
+    "componentsHint": "Touchez un composant pour le repérer dans la vue 3D."
   }
 }

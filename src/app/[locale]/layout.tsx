@@ -22,14 +22,13 @@ import "@fontsource-variable/geist-mono"; // mono
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/space-grotesk/latin-700.css";
-import "@fontsource/space-grotesk/latin-ext-500.css";
-import "@fontsource/space-grotesk/latin-ext-600.css";
-import "@fontsource/space-grotesk/latin-ext-700.css";
-// Arabic subset only.
-import "@fontsource/noto-sans-arabic/arabic-400.css";
-import "@fontsource/noto-sans-arabic/arabic-500.css";
-import "@fontsource/noto-sans-arabic/arabic-600.css";
-import "@fontsource/noto-sans-arabic/arabic-700.css";
+// Space Grotesk's latin-ext files are left out: fontsource gives them a Vietnamese-only
+// unicode-range that Chrome still fetches for ü/ö (its combining marks), and Turkish
+// letters come from ../fonts/turkish-subsets.css instead.
+// Arabic subset only, with font-display: optional (see the file for why).
+import "../fonts/arabic.css";
+// Small Latin Extended-A faces that stand in for the latin-ext files above (see the file).
+import "../fonts/turkish-subsets.css";
 import "../globals.css";
 
 export function generateStaticParams() {

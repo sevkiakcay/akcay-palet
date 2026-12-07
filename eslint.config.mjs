@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored three.js decoders (npm run sync:decoders), not our code.
+    "public/draco/**",
+    "public/basis/**",
   ]),
 ]);
 

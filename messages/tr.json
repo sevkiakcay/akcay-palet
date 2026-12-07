@@ -7,7 +7,10 @@
     "skipToContent": "İçeriğe geç",
     "quote": "Teklif Al",
     "explore": "Üretimi Keşfet",
-    "language": "Dil"
+    "language": "Dil",
+    "exploreProducts": "Ürünleri İncele",
+    "customSolutions": "Özel Palet Çözümleri",
+    "contactSales": "Satış Ekibiyle Görüşün"
   },
   "Header": {
     "announcement": "Ahşap palet ihtiyaçlarınızda doğrudan üreticiyle çalışın.",
@@ -36,7 +39,8 @@
     },
     "replay": "Tekrar oynat",
     "pause": "Arka plan videosunu duraklat",
-    "play": "Arka plan videosunu oynat"
+    "play": "Arka plan videosunu oynat",
+    "skip": "Girişi atla"
   },
   "Transition": {
     "title": "Paletten Fazlasını Üretiyoruz.",
@@ -121,19 +125,39 @@
   },
   "Process": {
     "eyebrow": "Üretim Sürecimiz",
-    "title": "Ölçüden ısıl işleme, kontrollü üretim.",
+    "title": "Keresteden sevkiyata, kontrollü üretim.",
     "steps": [
       {
-        "title": "Kesim & Şekillendirme",
-        "desc": "Keresteyi siparişe uygun ölçüde kesip şekillendiriyoruz."
+        "title": "Hammadde tedariki",
+        "desc": "Keresteyi, siparişin ölçü ve kalite ihtiyacına uygun tedarikçilerden temin ederiz."
       },
       {
-        "title": "Montaj & Çivileme",
-        "desc": "Tahtaları taşıma yüküne uygun toleranslarla birleştiriyoruz."
+        "title": "Kereste hazırlığı",
+        "desc": "Gelen keresteyi nem ve kusur kontrolünden geçirir, ebatlar ve çıtalı istiflerde bekletiriz."
       },
       {
-        "title": "Isıl İşlem & Kontrol",
-        "desc": "İhracat paletlerinde ISPM-15 uyumlu ısıl işlem ve ölçü kontrolü uyguluyoruz."
+        "title": "Hassas kesim",
+        "desc": "Tahta, takoz ve bağlantı tahtalarını sipariş ölçüsüne göre keser, toleransı kesimde kontrol ederiz."
+      },
+      {
+        "title": "Montaj & çivileme",
+        "desc": "Parçaları katman katman birleştirir, taşıma yüküne uygun çivi düzeniyle sabitleriz."
+      },
+      {
+        "title": "Isıl işlem & kurutma",
+        "desc": "İhracat paletlerinde ISPM-15'e uygun ısıl işlem uygulanır: odunun çekirdek sıcaklığı en az 30 dakika boyunca 56 °C'nin üzerinde tutulur."
+      },
+      {
+        "title": "Kalite & ölçü kontrolü",
+        "desc": "Paletler ölçü, gönye ve çivi bağlantıları açısından kontrol edilir; ölçü dışı parçalar ayrılır."
+      },
+      {
+        "title": "Depolama",
+        "desc": "Biten paletler tip ve siparişe göre ayrılarak istiflenir, teslimata kadar düzenli tutulur."
+      },
+      {
+        "title": "Sevkiyat",
+        "desc": "Paletler yurt içi teslimat ya da ihracat yüklemesi için hazırlanır ve araca yüklenir."
       }
     ],
     "checkpointsTitle": "Kontrol noktalarımız",
@@ -142,7 +166,15 @@
       "Nem oranı kontrolü",
       "Çivi ve bağlantı sağlamlığı",
       "Isıl işlem sıcaklık takibi"
-    ]
+    ],
+    "stageLabel": "Palet üretim sürecinin 3D anlatımı",
+    "heatReadout": "Çekirdek ≥ 56 °C · ≥ 30 dk",
+    "badge": {
+      "concept3d": "Temsili 3D animasyon",
+      "concept": "Temsili görsel",
+      "facility": "Tesisimizden görüntü"
+    },
+    "ctaTitle": "Üretiminizi birlikte planlayalım."
   },
   "Why": {
     "title": "Neden Akçay Palet.",
@@ -477,7 +509,8 @@
       "notePlaceholder": "Yük tipi, istif yüksekliği, ihracat ülkesi, özel istekler…",
       "cancel": "Vazgeç",
       "submit": "Teklif talebini gönder",
-      "sending": "Gönderiliyor…"
+      "sending": "Gönderiliyor…",
+      "loadRequest": "Paletin taşıyacağı yük: yaklaşık {kg} kg"
     },
     "prefs": {
       "tel": "Telefonla aransın",
@@ -543,6 +576,31 @@
       "Hesap föyü",
       "Malzeme listesi"
     ],
-    "imageAlt": "Palet Atölyesi'nde tasarlanmış 1200×800 mm ahşap palet"
+    "imageAlt": "Palet Atölyesi'nde tasarlanmış 1200×800 mm ahşap palet",
+    "groupStandard": "Standart ölçüler",
+    "groupCp": "CP paletler",
+    "cpNote": "CP ölçüleri nominal taban ölçüleridir; yapı ve yükseklik teklif aşamasında netleştirilir.",
+    "length": "Uzunluk",
+    "width": "Genişlik",
+    "boards": "Üst tahta sayısı",
+    "load": "Taşınacak yük",
+    "loadUnset": "Belirtilmedi",
+    "loadHint": "Paletin taşıyacağı ağırlığı seçin; uygun yapıyı teklifte öneririz.",
+    "summary": "Seçiminiz",
+    "explode": "Parçalara ayır",
+    "dims": "Ölçüler",
+    "resetView": "Görünümü sıfırla",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "dragHint": "Döndürmek için sürükleyin",
+    "quoteThis": "Bu palet için teklif iste",
+    "refine": "Palet Atölyesi'nde detaylandır",
+    "stageLabel": "{L} × {W} mm ahşap palet, 3D görünüm",
+    "board": "Tahta {t} mm",
+    "controls": "3D görünüm kontrolleri",
+    "construction": "Yapı",
+    "wood": "Ahşap",
+    "components": "Bileşenler",
+    "componentsHint": "Bir bileşene dokunun, 3D görünümde işaretlensin."
   }
 }

@@ -7,7 +7,10 @@
     "skipToContent": "Zum Inhalt springen",
     "quote": "Angebot anfordern",
     "explore": "Produktion entdecken",
-    "language": "Sprache"
+    "language": "Sprache",
+    "exploreProducts": "Produkte ansehen",
+    "customSolutions": "Sonderpaletten-Lösungen",
+    "contactSales": "Vertrieb kontaktieren"
   },
   "Header": {
     "announcement": "Arbeiten Sie bei Holzpaletten direkt mit dem Hersteller zusammen.",
@@ -36,7 +39,8 @@
     },
     "replay": "Erneut abspielen",
     "pause": "Hintergrundvideo pausieren",
-    "play": "Hintergrundvideo abspielen"
+    "play": "Hintergrundvideo abspielen",
+    "skip": "Intro überspringen"
   },
   "Transition": {
     "title": "Wir produzieren mehr als Paletten.",
@@ -121,19 +125,39 @@
   },
   "Process": {
     "eyebrow": "Unser Produktionsprozess",
-    "title": "Vom Maß bis zur Hitzebehandlung: kontrollierte Produktion.",
+    "title": "Vom Holz bis zum Versand: kontrollierte Produktion.",
     "steps": [
       {
-        "title": "Zuschnitt & Formgebung",
-        "desc": "Wir schneiden und formen das Holz auf die Maße Ihres Auftrags zu."
+        "title": "Rohstoffbeschaffung",
+        "desc": "Wir beziehen Schnittholz von Lieferanten, die die Maß- und Qualitätsanforderungen des Auftrags erfüllen."
+      },
+      {
+        "title": "Holzvorbereitung",
+        "desc": "Das Holz wird auf Feuchte und Fehler geprüft, auf Lagermaße gebracht und in Stapeln mit Stapelleisten gelagert."
+      },
+      {
+        "title": "Präziser Zuschnitt",
+        "desc": "Deckbretter, Klötze und Querbretter werden auf Auftragsmaß geschnitten, die Toleranz wird an der Säge geprüft."
       },
       {
         "title": "Montage & Nagelung",
-        "desc": "Wir verbinden die Bretter mit lastgerechten Toleranzen."
+        "desc": "Die Teile werden Lage für Lage verbunden und mit einem lastgerechten Nagelbild fixiert."
       },
       {
-        "title": "Hitzebehandlung & Prüfung",
-        "desc": "Exportpaletten erhalten eine ISPM-15-konforme Hitzebehandlung und eine Maßkontrolle."
+        "title": "Hitzebehandlung & Trocknung",
+        "desc": "Exportpaletten werden gemäß ISPM-15 hitzebehandelt: Der Holzkern wird mindestens 30 Minuten über 56 °C gehalten."
+      },
+      {
+        "title": "Qualitäts- & Maßkontrolle",
+        "desc": "Paletten werden auf Maß, Winkligkeit und Nagelverbindungen geprüft; Teile außerhalb der Toleranz werden aussortiert."
+      },
+      {
+        "title": "Lagerung",
+        "desc": "Fertige Paletten werden nach Typ und Auftrag sortiert gestapelt und bis zur Auslieferung geordnet gelagert."
+      },
+      {
+        "title": "Versand",
+        "desc": "Die Paletten werden für die Inlandslieferung oder die Exportverladung vorbereitet und verladen."
       }
     ],
     "checkpointsTitle": "Unsere Prüfpunkte",
@@ -142,7 +166,15 @@
       "Prüfung der Holzfeuchte",
       "Festigkeit von Nägeln und Verbindungen",
       "Überwachung der Behandlungstemperatur"
-    ]
+    ],
+    "stageLabel": "3D-Darstellung des Palettenfertigungsprozesses",
+    "heatReadout": "Kern ≥ 56 °C · ≥ 30 min",
+    "badge": {
+      "concept3d": "Illustrative 3D-Animation",
+      "concept": "Illustratives Bildmaterial",
+      "facility": "Aufnahme aus unserem Werk"
+    },
+    "ctaTitle": "Planen wir Ihre Produktion gemeinsam."
   },
   "Why": {
     "title": "Warum Akçay Palet.",
@@ -477,7 +509,8 @@
       "notePlaceholder": "Ladungsart, Stapelhöhe, Exportland, Sonderwünsche…",
       "cancel": "Abbrechen",
       "submit": "Anfrage senden",
-      "sending": "Wird gesendet…"
+      "sending": "Wird gesendet…",
+      "loadRequest": "Last auf der Palette: ca. {kg} kg"
     },
     "prefs": {
       "tel": "Telefonisch",
@@ -543,6 +576,31 @@
       "Berechnung",
       "Stückliste"
     ],
-    "imageAlt": "Im Paletten-Konfigurator gestaltete Holzpalette 1200×800 mm"
+    "imageAlt": "Im Paletten-Konfigurator gestaltete Holzpalette 1200×800 mm",
+    "groupStandard": "Standardmaße",
+    "groupCp": "CP-Paletten",
+    "cpNote": "CP-Maße sind nominale Grundflächen; Aufbau und Höhe werden mit dem Angebot bestätigt.",
+    "length": "Länge",
+    "width": "Breite",
+    "boards": "Deckbretter",
+    "load": "Zu tragende Last",
+    "loadUnset": "Nicht angegeben",
+    "loadHint": "Wählen Sie das Gewicht, das die Palette tragen soll; im Angebot empfehlen wir einen passenden Aufbau.",
+    "summary": "Ihre Auswahl",
+    "explode": "Explosionsansicht",
+    "dims": "Maße",
+    "resetView": "Ansicht zurücksetzen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "dragHint": "Zum Drehen ziehen",
+    "quoteThis": "Angebot für diese Palette anfragen",
+    "refine": "Im Paletten-Konfigurator verfeinern",
+    "stageLabel": "Holzpalette {L} × {W} mm, 3D-Ansicht",
+    "board": "Brett {t} mm",
+    "controls": "Steuerung der 3D-Ansicht",
+    "construction": "Bauart",
+    "wood": "Holzart",
+    "components": "Bauteile",
+    "componentsHint": "Tippen Sie auf ein Bauteil, um es in der 3D-Ansicht zu markieren."
   }
 }

@@ -1,0 +1,46 @@
+/*
+ * Noto Sans Arabic from @fontsource, declared here with `font-display: optional`
+ * instead of fontsource's `swap`.
+ *
+ * The Arabic hero copy is visible (and its CTAs usable) from the first paint.
+ * With `swap`, Noto arriving a moment later re-wrapped the headline and
+ * subtitle and moved everything under them (CLS ≈ 0.1 on a throttled phone).
+ * With `optional` the browser uses Noto only if it is ready almost at once
+ * (cached, or a fast connection) and otherwise keeps the system Arabic font
+ * for that page view: no late reflow. The file is still fetched, so the next
+ * page view gets Noto.
+ *
+ * Only the arabic subset is declared (no unicode-range), as before: Latin text
+ * on Arabic pages falls through to the next family in the stack.
+ */
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400;
+  src: url("../../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url("../../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 600;
+  src: url("../../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 700;
+  src: url("../../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-700-normal.woff2") format("woff2");
+}
