@@ -16,6 +16,7 @@ generated or stock material as `source: "facility"`.
 | `palletModel` | Hero intro | WebGL available | Procedural pallet |
 | `still` | Hero, configurator, production stage | Always, before the 3D loads, and instead of it | — (exists) |
 | `heroFilm` | Hero | No WebGL, software renderer, or Save-Data | Still image |
+| `heroBackdrop` | Hero, behind the copy | After page load; not with reduced motion or Save-Data | Nothing (plain background) |
 | `process.sourcing` … `process.logistics` | Production story, chapters 1–8 | That chapter is on screen | 3D stage for that chapter |
 
 ## Labelling: real or illustrative
@@ -91,6 +92,17 @@ Use `"facility"` only if the model is a scan or a CAD export of Akçay Palet's r
 ```bash
 node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio.webp").resize(w).avif({quality:55}).toFile(`hero-studio-${w}.avif`);s("hero-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`hero-studio-${w}.webp`)}'
 ```
+
+## Hero backdrop (`intro-720.*`)
+
+`public/cinematic/hero/intro-720.{webm,mp4}` and `intro-poster.{avif,webp}` come from an AI-generated clip
+("Craftsman assembling wooden pallet", 3.9 s). It is labelled **"Temsili görsel"** on the page.
+How it was made:
+
+- Kept frames 60–93 only. Earlier frames show the nailer hovering above the wood, smeared hands and a pallet that morphs mid-shot.
+- Half speed (motion-interpolated), played forward then backward for a seamless 5.3 s loop.
+- Blurred (σ 5) and darkened, so the EPAL/IPPC-style stamps on the blocks are not legible.
+- Audio removed. WebM 164 KB, MP4 347 KB.
 
 ## Retired files (kept, not used)
 

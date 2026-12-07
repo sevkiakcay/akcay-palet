@@ -73,6 +73,21 @@ export const MEDIA = {
    */
   heroFilm: null as VideoAsset | null,
 
+  /**
+   * Muted ambient loop behind the hero copy: a craftsman nailing a pallet deck.
+   * AI-generated source, so `concept` (labelled "illustrative" on the page).
+   * Cut to the clean frames 60-93 (the earlier frames show a nailer that never
+   * touches the wood, smeared hands and a morphing pallet), slowed to half
+   * speed, played forward and back for a seamless loop, blurred and darkened so
+   * the EPAL/IPPC-style stamps on the blocks are not legible. No audio track.
+   */
+  heroBackdrop: {
+    webm: "/cinematic/hero/intro-720.webm",
+    mp4: "/cinematic/hero/intro-720.mp4",
+    poster: "/cinematic/hero/intro-poster.webp",
+    source: "concept",
+  } as VideoAsset | null,
+
   /** Footage per production chapter; `null` keeps the 3D stage for that chapter. */
   process: {
     sourcing: null,

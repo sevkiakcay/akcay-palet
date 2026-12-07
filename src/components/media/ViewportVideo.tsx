@@ -9,6 +9,10 @@ type Props = {
   /** With reduced motion only the poster frame is shown. */
   still?: boolean;
   className?: string;
+  /** Fires when frames are actually playing (not on the poster), e.g. to fade the layer in. */
+  onPlaying?: () => void;
+  /** Leave the poster attribute off, e.g. when the layer stays invisible until playback starts. */
+  noPoster?: boolean;
 };
 
 /**
@@ -17,13 +21,21 @@ type Props = {
  * fallback; the poster stands in before playback and when playback is not
  * allowed (reduced motion, Save-Data, autoplay blocked).
  */
-export function ViewportVideo({ asset, still = false, className }: Props) {
+export function ViewportVideo({
+  asset,
+  still = false,
+  className,
+  onPlaying,
+  noPoster = false,
+}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = ref.current;
     if (!video || still) return;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
     if (saveData || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -51,7 +63,8 @@ export function ViewportVideo({ asset, still = false, className }: Props) {
       loop
       playsInline
       preload="none"
-      poster={asset.poster}
+      poster={noPoster ? undefined : asset.poster}
+      onPlaying={onPlaying}
       aria-hidden
       tabIndex={-1}
       className={cn("h-full w-full object-cover", className)}
