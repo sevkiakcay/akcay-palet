@@ -61,7 +61,16 @@ export function Hero() {
     const ctx = gsap.context(() => {
       // Movement only, no fading: headline and CTAs are readable and clickable from the first paint.
       const tl = gsap.timeline({ delay: 0.15 });
-      tl.from("[data-hero-title] .word", { y: 38, duration: 1, ease: "power3.out", stagger: 0.07 })
+      // Words tip up into place from a slight 3D tilt; transforms only, so the text stays readable for LCP.
+      tl.from("[data-hero-title] .word", {
+        y: "0.45em",
+        rotateX: -38,
+        transformPerspective: 700,
+        transformOrigin: "50% 100%",
+        duration: 1.1,
+        ease: "expo.out",
+        stagger: 0.06,
+      })
         .from("[data-hero-subtitle]", { y: 22, duration: 0.8, ease: "power3.out" }, "-=0.75")
         .from("[data-hero-cta] > *", { y: 16, duration: 0.7, ease: "power3.out", stagger: 0.08 }, "-=0.6")
         .from("[data-hero-spec] > *", { autoAlpha: 0, x: rtl ? 12 : -12, duration: 0.6, stagger: 0.12 }, 1.4);
