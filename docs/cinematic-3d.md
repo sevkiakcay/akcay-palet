@@ -1,6 +1,6 @@
 # Cinematic 3D & Motion: report
 
-Branch: `feat/3d-cinematic-experience`. It is built on the unmerged logo branch (PR #10) and is not merged or deployed.
+Branch: `feat/3d-cinematic-experience`, merged into `master` through PR #11 (after the logo branch, PR #10). Deployment depends on the hosting setup and has not been done from this work.
 Media specifications and the list of missing assets: [docs/media/README.md](media/README.md).
 
 ## 1. Dependency compatibility
