@@ -1,13 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -17,16 +11,12 @@ import { cn } from "@/lib/utils";
 import { StudioStill } from "@/components/three/StudioStill";
 import { ViewportVideo } from "@/components/media/ViewportVideo";
 import { MEDIA } from "@/lib/three/media-manifest";
-import type {
-  HeroIntroControl,
-  HeroIntroState,
-} from "@/components/three/HeroAssembly";
+import type { HeroIntroControl, HeroIntroState } from "@/components/three/HeroAssembly";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HeroAssembly = dynamic(() => import("@/components/three/HeroAssembly"), {
-  ssr: false,
-});
+const HeroAssembly = dynamic(() => import("@/components/three/HeroAssembly"), { ssr: false });
+const ForestBackdrop = dynamic(() => import("@/components/three/ForestBackdrop"), { ssr: false });
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const DESKTOP = "(min-width: 1024px)";
@@ -51,17 +41,12 @@ export function Hero() {
   const [stage, setStage] = useState<Stage>("still");
   const [intro, setIntro] = useState<HeroIntroState | null>(null);
   const [revealed, setRevealed] = useState(false);
-  // Ambient footage behind the copy: mounted after load so it never competes with the LCP image, and kept
-  // invisible until frames are playing, so no poster flash and nothing for reduced motion or Save-Data.
-  const [backdrop, setBackdrop] = useState<"off" | "mounted" | "playing">(
-    "off",
-  );
+  // Ambient layer behind the copy: a 3D pine forest where 3D runs well, otherwise the footage loop. Mounted
+  // after load so it never competes with the LCP image, and invisible until its first frame is on screen.
+  // Nothing at all with reduced motion or Save-Data.
+  const [backdrop, setBackdrop] = useState<{ kind: "forest" | "video"; shown: boolean } | null>(null);
   // Desktop: the pallet sits beside the copy. Phones/tablets: in its own band above it.
-  const desktop = useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP).matches,
-    () => false,
-  );
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
 
   // The 3D intro is an enhancement: start it once the page is idle, and only where it will run well.
   useEffect(() => {
@@ -76,21 +61,16 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!MEDIA.heroBackdrop || window.matchMedia(REDUCED_MOTION).matches)
-      return;
-    if (
-      (navigator as Navigator & { connection?: { saveData?: boolean } })
-        .connection?.saveData
-    )
-      return;
-    const mount = () => setBackdrop((b) => (b === "off" ? "mounted" : b));
+    const cap = capability();
+    if (cap === "reduced-motion" || cap === "save-data") return;
+    const kind = cap === "ok" ? "forest" : MEDIA.heroBackdrop ? "video" : null;
+    if (!kind) return;
+    const mount = () => setBackdrop((b) => b ?? { kind, shown: false });
     // `typeof` rather than `in`: `in window` narrows `window` to `never` in the fallback branch.
     const hasIdle = typeof window.requestIdleCallback === "function";
     let idle = 0;
     const onLoad = () => {
-      idle = hasIdle
-        ? window.requestIdleCallback(mount, { timeout: 2500 })
-        : window.setTimeout(mount, 800);
+      idle = hasIdle ? window.requestIdleCallback(mount, { timeout: 2500 }) : window.setTimeout(mount, 800);
     };
     if (document.readyState === "complete") onLoad();
     else window.addEventListener("load", onLoad, { once: true });
@@ -120,21 +100,9 @@ export function Hero() {
         ease: "expo.out",
         stagger: 0.06,
       })
-        .from(
-          "[data-hero-subtitle]",
-          { y: 22, duration: 0.8, ease: "power3.out" },
-          "-=0.75",
-        )
-        .from(
-          "[data-hero-cta] > *",
-          { y: 16, duration: 0.7, ease: "power3.out", stagger: 0.08 },
-          "-=0.6",
-        )
-        .from(
-          "[data-hero-spec] > *",
-          { autoAlpha: 0, x: rtl ? 12 : -12, duration: 0.6, stagger: 0.12 },
-          1.4,
-        );
+        .from("[data-hero-subtitle]", { y: 22, duration: 0.8, ease: "power3.out" }, "-=0.75")
+        .from("[data-hero-cta] > *", { y: 16, duration: 0.7, ease: "power3.out", stagger: 0.08 }, "-=0.6")
+        .from("[data-hero-spec] > *", { autoAlpha: 0, x: rtl ? 12 : -12, duration: 0.6, stagger: 0.12 }, 1.4);
 
       ScrollTrigger.create({
         trigger: section,
@@ -143,8 +111,7 @@ export function Hero() {
         scrub: true,
         onUpdate: (self) => {
           gsap.set(content, { y: self.progress * 110 });
-          if (stageRef.current)
-            gsap.set(stageRef.current, { y: self.progress * -50 });
+          if (stageRef.current) gsap.set(stageRef.current, { y: self.progress * -50 });
         },
       });
     }, section);
@@ -153,11 +120,7 @@ export function Hero() {
   }, [rtl]);
 
   const titleWords = t("title").split(" ");
-  const spec = [
-    t("annotations.size"),
-    t("annotations.heat"),
-    t("annotations.custom"),
-  ];
+  const spec = [t("annotations.size"), t("annotations.heat"), t("annotations.custom")];
 
   return (
     <section
@@ -165,26 +128,32 @@ export function Hero() {
       id="ahsap-palet"
       className="film-grain relative flex min-h-[100svh] flex-col overflow-hidden bg-graphite text-ivory"
     >
-      {backdrop !== "off" && MEDIA.heroBackdrop && (
+      {backdrop && (
         <div
           aria-hidden
           className={cn(
             "pointer-events-none absolute inset-0 transition-opacity duration-[1600ms] ease-out",
-            backdrop === "playing" ? "opacity-100" : "opacity-0",
+            backdrop.shown ? "opacity-100" : "opacity-0",
           )}
         >
-          <ViewportVideo
-            asset={MEDIA.heroBackdrop}
-            noPoster
-            onPlaying={() => setBackdrop("playing")}
-            className="opacity-45 lg:opacity-55"
-          />
-          {/* Keeps the copy side dark enough to read, and blends the footage into the next section. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-graphite/70 via-graphite/40 to-graphite lg:bg-gradient-to-r lg:from-graphite lg:via-graphite/75 lg:to-graphite/35 rtl:lg:bg-gradient-to-l" />
+          {backdrop.kind === "forest" ? (
+            <ForestBackdrop word="AKÇAY PALET" rtl={rtl} onReady={() => setBackdrop((b) => b && { ...b, shown: true })} />
+          ) : (
+            MEDIA.heroBackdrop && (
+              <ViewportVideo
+                asset={MEDIA.heroBackdrop}
+                noPoster
+                onPlaying={() => setBackdrop((b) => b && { ...b, shown: true })}
+                className="opacity-45 lg:opacity-55"
+              />
+            )
+          )}
+          {/* Keeps the copy side dark enough to read, and blends the layer into the next section. */}
+          <div className="absolute inset-0 bg-gradient-to-b from-graphite/60 via-graphite/25 to-graphite lg:bg-gradient-to-r lg:from-graphite/95 lg:via-graphite/55 lg:to-graphite/10 rtl:lg:bg-gradient-to-l" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-graphite to-transparent" />
         </div>
       )}
-      {backdrop === "playing" && MEDIA.heroBackdrop?.source === "concept" && (
+      {backdrop?.shown && backdrop.kind === "video" && MEDIA.heroBackdrop?.source === "concept" && (
         <p className="pointer-events-none absolute start-4 bottom-4 z-30 rounded-sm bg-black/40 px-2 py-1 text-[11px] text-ivory/60 backdrop-blur-sm">
           {tp("badge.concept")}
         </p>
@@ -199,10 +168,7 @@ export function Hero() {
       {/* Below lg the stage is a fixed-height band between the header and the copy (in flow, so the copy never
           sits on the pallet, even on short phones, and the copy is top-aligned under it, so a late web font
           can't move it); from lg up it fills the section behind the copy. */}
-      <div
-        ref={stageRef}
-        className="relative mt-[100px] h-[clamp(150px,34svh,340px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
-      >
+      <div ref={stageRef} className="relative mt-[100px] h-[clamp(150px,34svh,340px)] shrink-0 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
         <StudioStill
           sizes="(min-width: 1024px) min(41vw, 760px), min(76vw, 500px)"
           fetchPriority="high"
@@ -234,9 +200,7 @@ export function Hero() {
           aria-hidden
           className={cn(
             "pointer-events-none absolute top-[76%] left-[70%] hidden -translate-x-1/2 flex-col items-center gap-2 transition duration-700 ease-precise select-none lg:flex rtl:left-[30%]",
-            stage === "live" && revealed
-              ? "translate-y-0 opacity-100"
-              : "translate-y-2 opacity-0",
+            stage === "live" && revealed ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
           )}
         >
           <span
@@ -245,12 +209,8 @@ export function Hero() {
               stage === "live" && revealed ? "scale-x-100" : "scale-x-0",
             )}
           />
-          <span className="font-heading text-[13px] font-semibold tracking-[0.42em] text-ivory/90 lg:text-[15px]">
-            AKÇAY PALET
-          </span>
-          <span className="font-mono text-[10px] tracking-[0.18em] text-ivory/45 [direction:ltr]">
-            1200 × 800 mm
-          </span>
+          <span className="font-heading text-[13px] font-semibold tracking-[0.42em] text-ivory/90 lg:text-[15px]">AKÇAY PALET</span>
+          <span className="font-mono text-[10px] tracking-[0.18em] text-ivory/45 [direction:ltr]">1200 × 800 mm</span>
         </div>
       </div>
 
@@ -270,9 +230,7 @@ export function Hero() {
       >
         <div className="max-w-[560px]">
           {/* Fixed line height: with `normal` the line box follows the font's metrics and grows when a web font (e.g. Noto Sans Arabic) swaps in, moving the headline. */}
-          <p className="text-[11px] leading-4 font-semibold tracking-[0.3em] text-ivory/60 uppercase md:text-[12px]">
-            Akçay Palet
-          </p>
+          <p className="text-[11px] leading-4 font-semibold tracking-[0.3em] text-ivory/60 uppercase md:text-[12px]">Akçay Palet</p>
           <h1
             data-hero-title
             className="font-heading mt-5 text-[clamp(40px,6.6vw,92px)] leading-[0.98] font-bold tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]"
@@ -285,16 +243,10 @@ export function Hero() {
               </Fragment>
             ))}
           </h1>
-          <p
-            data-hero-subtitle
-            className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-ivory/75 md:text-[18px]"
-          >
+          <p data-hero-subtitle className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-ivory/75 md:text-[18px]">
             {t("subtitle")}
           </p>
-          <div
-            data-hero-cta
-            className="mt-9 flex flex-wrap items-center gap-3 text-[15px] font-medium"
-          >
+          <div data-hero-cta className="mt-9 flex flex-wrap items-center gap-3 text-[15px] font-medium">
             <a
               href="#iletisim"
               className="rounded-full bg-primary px-7 py-3.5 text-primary-foreground transition duration-300 hover:bg-primary/90 active:scale-[0.97]"
@@ -308,16 +260,10 @@ export function Hero() {
               {tc("explore")}
             </a>
           </div>
-          <ul
-            data-hero-spec
-            className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ivory/60 uppercase"
-          >
+          <ul data-hero-spec className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ivory/60 uppercase">
             {spec.map((item) => (
               <li key={item} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="h-1 w-1 rounded-full bg-industrial"
-                />
+                <span aria-hidden className="h-1 w-1 rounded-full bg-industrial" />
                 {item}
               </li>
             ))}
@@ -329,19 +275,10 @@ export function Hero() {
       {stage === "live" && intro && (
         <button
           type="button"
-          onClick={() =>
-            intro === "playing"
-              ? controlRef.current?.skip()
-              : controlRef.current?.replay()
-          }
+          onClick={() => (intro === "playing" ? controlRef.current?.skip() : controlRef.current?.replay())}
           className="absolute end-4 top-[calc(100px_+_clamp(150px,34svh,340px)_-_2.75rem)] z-40 flex items-center gap-2 lg:top-auto lg:bottom-4 rounded-full bg-black/45 px-4 py-2 text-[12px] font-medium text-white backdrop-blur-sm transition duration-200 hover:bg-black/65 active:scale-95"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-3.5 w-3.5 rtl:-scale-x-100"
-            aria-hidden
-            fill="currentColor"
-          >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden fill="currentColor">
             {intro === "playing" ? (
               <path d="M5 5.5v13l8.5-6.5L5 5.5Zm9 0v13l8.5-6.5L14 5.5Z" />
             ) : (

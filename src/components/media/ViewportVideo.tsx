@@ -21,21 +21,13 @@ type Props = {
  * fallback; the poster stands in before playback and when playback is not
  * allowed (reduced motion, Save-Data, autoplay blocked).
  */
-export function ViewportVideo({
-  asset,
-  still = false,
-  className,
-  onPlaying,
-  noPoster = false,
-}: Props) {
+export function ViewportVideo({ asset, still = false, className, onPlaying, noPoster = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = ref.current;
     if (!video || still) return;
-    const saveData = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection?.saveData;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (saveData || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => {

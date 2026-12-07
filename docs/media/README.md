@@ -16,7 +16,7 @@ generated or stock material as `source: "facility"`.
 | `palletModel` | Hero intro | WebGL available | Procedural pallet |
 | `still` | Hero, configurator, production stage | Always, before the 3D loads, and instead of it | — (exists) |
 | `heroFilm` | Hero | No WebGL, software renderer, or Save-Data | Still image |
-| `heroBackdrop` | Hero, behind the copy | After page load; not with reduced motion or Save-Data | Nothing (plain background) |
+| `heroBackdrop` | Hero, behind the copy | After page load, only where the 3D forest backdrop cannot run (no fast WebGL); not with reduced motion or Save-Data | Nothing (plain background) |
 | `process.sourcing` … `process.logistics` | Production story, chapters 1–8 | That chapter is on screen | 3D stage for that chapter |
 
 ## Labelling: real or illustrative
@@ -93,7 +93,16 @@ Use `"facility"` only if the model is a scan or a CAD export of Akçay Palet's r
 node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio.webp").resize(w).avif({quality:55}).toFile(`hero-studio-${w}.avif`);s("hero-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`hero-studio-${w}.webp`)}'
 ```
 
-## Hero backdrop (`intro-720.*`)
+## Hero backdrop
+
+Where 3D runs well, the hero shows `ForestBackdrop` (`src/components/three/ForestBackdrop.tsx`): a procedural
+low-poly pine forest in warm dusk haze, with the brand word "AKÇAY PALET" standing in a clearing between the
+trees (trees pass in front of it as the camera drifts; idea from Lettra's "type lives in the scene"). It is
+code, not footage, so it needs no label. The word is drawn with the page's display font into a canvas
+texture, not with the Lettra library: Lettra needs `WebGPURenderer` (the site's scenes are WebGL) and does not
+shape Arabic. Portrait screens get the forest without the word.
+
+### Footage fallback (`intro-720.*`)
 
 `public/cinematic/hero/intro-720.{webm,mp4}` and `intro-poster.{avif,webp}` come from an AI-generated clip
 ("Craftsman assembling wooden pallet", 3.9 s). It is labelled **"Temsili görsel"** on the page.

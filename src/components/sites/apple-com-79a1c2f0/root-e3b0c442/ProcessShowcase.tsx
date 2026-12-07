@@ -18,10 +18,7 @@ import type { StoryProgress } from "@/components/three/ProductionStage";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const ProductionStage = dynamic(
-  () => import("@/components/three/ProductionStage"),
-  { ssr: false },
-);
+const ProductionStage = dynamic(() => import("@/components/three/ProductionStage"), { ssr: false });
 
 type Step = { title: string; desc: string };
 
@@ -30,10 +27,7 @@ const CHAPTERS = PROCESS_CHAPTERS.length;
 const SETTLED_T = [0.5, 1.55, 2.6, 3.95, 4.6, 5.6, 6.95, 7.95];
 const HEAT_CHAPTER = PROCESS_CHAPTERS.indexOf("treatment");
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-const NEAR_VIEWPORT: IntersectionObserverInit = {
-  threshold: 0,
-  rootMargin: "600px 0px",
-};
+const NEAR_VIEWPORT: IntersectionObserverInit = { threshold: 0, rootMargin: "600px 0px" };
 
 function subscribeReducedMotion(onChange: () => void) {
   const mq = window.matchMedia(REDUCED_MOTION);
@@ -64,13 +58,8 @@ export function ProcessShowcase() {
   const invalidateRef = useRef<(() => void) | null>(null);
   const [active, setActive] = useState(0);
   const [stage, setStage] = useState<"still" | "live" | "failed">("still");
-  const { ref: stageRef, inView: nearViewport } =
-    useInView<HTMLDivElement>(NEAR_VIEWPORT);
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
+  const { ref: stageRef, inView: nearViewport } = useInView<HTMLDivElement>(NEAR_VIEWPORT);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
   const canRun3D = useSyncExternalStore(
     subscribeReducedMotion,
     () => {
@@ -81,11 +70,7 @@ export function ProcessShowcase() {
   );
   const live = canRun3D && nearViewport && stage !== "failed";
   const video = MEDIA.process[PROCESS_CHAPTERS[active]];
-  const badge = video
-    ? video.source === "facility"
-      ? t("badge.facility")
-      : t("badge.concept")
-    : t("badge.concept3d");
+  const badge = video ? (video.source === "facility" ? t("badge.facility") : t("badge.concept")) : t("badge.concept3d");
 
   useEffect(() => {
     const list = listRef.current;
@@ -103,8 +88,7 @@ export function ProcessShowcase() {
           const chapter = Math.min(CHAPTERS - 1, Math.floor(story));
           progress.current.t = reducedMotion ? SETTLED_T[chapter] : story;
           // The bar follows the scroll continuously; with reduced motion it steps per chapter.
-          if (barRef.current)
-            barRef.current.style.transform = `scaleX(${reducedMotion ? (chapter + 1) / CHAPTERS : self.progress})`;
+          if (barRef.current) barRef.current.style.transform = `scaleX(${reducedMotion ? (chapter + 1) / CHAPTERS : self.progress})`;
           setActive((prev) => (prev === chapter ? prev : chapter));
           invalidateRef.current?.();
         },
@@ -124,72 +108,30 @@ export function ProcessShowcase() {
         // anchor link), onEnter fires synchronously while `ctx` is still being assigned.
         const setupChapters = () =>
           self.add(() =>
-            gsap.utils
-              .toArray<HTMLElement>("[data-chapter]")
-              .forEach((chapter) => {
-                const title = chapter.querySelector<HTMLElement>(
-                  "[data-chapter-title]",
-                );
-                if (!title) return;
-                SplitText.create(title, {
-                  type: "lines",
-                  mask: "lines",
-                  autoSplit: true,
-                  onSplit: (split) =>
-                    gsap
-                      .timeline({
-                        scrollTrigger: {
-                          trigger: chapter,
-                          start: "top 72%",
-                          toggleActions: "play none none reverse",
-                        },
-                      })
-                      .from(chapter.querySelector("[data-chapter-num]"), {
-                        autoAlpha: 0,
-                        y: 8,
-                        duration: 0.5,
-                        ease: "power2.out",
-                      })
-                      .from(
-                        split.lines,
-                        {
-                          yPercent: 105,
-                          duration: 0.9,
-                          ease: "expo.out",
-                          stagger: 0.08,
-                        },
-                        0.05,
-                      )
-                      .from(
-                        chapter.querySelectorAll("[data-chapter-copy]"),
-                        {
-                          autoAlpha: 0,
-                          y: 12,
-                          duration: 0.6,
-                          ease: "power2.out",
-                          stagger: 0.08,
-                        },
-                        0.3,
-                      ),
-                });
-              }),
+            gsap.utils.toArray<HTMLElement>("[data-chapter]").forEach((chapter) => {
+              const title = chapter.querySelector<HTMLElement>("[data-chapter-title]");
+              if (!title) return;
+              SplitText.create(title, {
+                type: "lines",
+                mask: "lines",
+                autoSplit: true,
+                onSplit: (split) =>
+                  gsap
+                    .timeline({ scrollTrigger: { trigger: chapter, start: "top 72%", toggleActions: "play none none reverse" } })
+                    .from(chapter.querySelector("[data-chapter-num]"), { autoAlpha: 0, y: 8, duration: 0.5, ease: "power2.out" })
+                    .from(split.lines, { yPercent: 105, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.05)
+                    .from(chapter.querySelectorAll("[data-chapter-copy]"), { autoAlpha: 0, y: 12, duration: 0.6, ease: "power2.out", stagger: 0.08 }, 0.3),
+              });
+            }),
           );
-        ScrollTrigger.create({
-          trigger: list,
-          start: "top bottom+=400",
-          once: true,
-          onEnter: setupChapters,
-        });
+        ScrollTrigger.create({ trigger: list, start: "top bottom+=400", once: true, onEnter: setupChapters });
         gsap.from("[data-process-checkpoints] > *", {
           y: 15,
           opacity: 0,
           duration: 0.5,
           ease: "power3.out",
           stagger: 0.06,
-          scrollTrigger: {
-            trigger: "[data-process-checkpoints]",
-            start: "top 88%",
-          },
+          scrollTrigger: { trigger: "[data-process-checkpoints]", start: "top 88%" },
         });
       }
     }, section);
@@ -197,15 +139,9 @@ export function ProcessShowcase() {
   }, [reducedMotion]);
 
   return (
-    <section
-      ref={sectionRef}
-      id="uretim-sureci"
-      className="film-grain bg-graphite pt-28 pb-24 text-ivory md:pt-40 md:pb-32"
-    >
+    <section ref={sectionRef} id="uretim-sureci" className="film-grain bg-graphite pt-28 pb-24 text-ivory md:pt-40 md:pb-32">
       <div data-process-header className="mx-auto max-w-[1200px] px-6">
-        <p className="text-[11px] font-semibold tracking-[0.25em] text-ivory/50 uppercase">
-          {t("eyebrow")}
-        </p>
+        <p className="text-[11px] font-semibold tracking-[0.25em] text-ivory/50 uppercase">{t("eyebrow")}</p>
         <h2 className="font-heading mt-4 max-w-[640px] text-[clamp(31px,5.5vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em]">
           {t("title")}
         </h2>
@@ -235,50 +171,26 @@ export function ProcessShowcase() {
               onContextLost={() => setStage("failed")}
             />
           )}
-          {video && (
-            <ViewportVideo
-              key={video.mp4}
-              asset={video}
-              still={reducedMotion}
-              className="absolute inset-0"
-            />
-          )}
+          {video && <ViewportVideo key={video.mp4} asset={video} still={reducedMotion} className="absolute inset-0" />}
 
           {/* Chapter HUD; the list beside it carries the same text for assistive tech. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase"
-          >
+          <div aria-hidden className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-4 font-mono text-[11px] tracking-[0.14em] uppercase">
             <span className="text-ivory/80 [direction:ltr]">
-              <span className="text-industrial">
-                {String(active + 1).padStart(2, "0")}
-              </span>{" "}
-              / {String(CHAPTERS).padStart(2, "0")}
+              <span className="text-industrial">{String(active + 1).padStart(2, "0")}</span> / {String(CHAPTERS).padStart(2, "0")}
             </span>
-            <span className="truncate text-end text-ivory/60">
-              {steps[active]?.title}
-            </span>
+            <span className="truncate text-end text-ivory/60">{steps[active]?.title}</span>
           </div>
           {/* Says what the visitor is looking at: our facility, or an illustration of the process. */}
           <p className="pointer-events-none absolute end-4 bottom-4 rounded-sm bg-black/50 px-2 py-1 text-[10.5px] tracking-[0.06em] text-ivory/70 ring-1 ring-ivory/15 backdrop-blur-sm">
             {badge}
           </p>
           {active === HEAT_CHAPTER && (
-            <p
-              aria-hidden
-              className="pointer-events-none absolute start-4 bottom-4 rounded-sm bg-black/50 px-2 py-1 font-mono text-[11px] text-industrial ring-1 ring-industrial/40 backdrop-blur-sm"
-            >
+            <p aria-hidden className="pointer-events-none absolute start-4 bottom-4 rounded-sm bg-black/50 px-2 py-1 font-mono text-[11px] text-industrial ring-1 ring-industrial/40 backdrop-blur-sm">
               {t("heatReadout")}
             </p>
           )}
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-0.5 bg-ivory/10"
-          >
-            <div
-              ref={barRef}
-              className="h-full origin-left scale-x-0 bg-industrial rtl:origin-right"
-            />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-ivory/10">
+            <div ref={barRef} className="h-full origin-left scale-x-0 bg-industrial rtl:origin-right" />
           </div>
         </div>
 
@@ -293,32 +205,10 @@ export function ProcessShowcase() {
                 active === i ? "opacity-100" : "lg:opacity-35",
               )}
             >
-              <p
-                data-chapter-num
-                className="font-mono text-[13px] tracking-widest text-industrial"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <h3
-                data-chapter-title
-                className="font-heading mt-2 text-[clamp(24px,3vw,34px)] leading-tight font-semibold tracking-[-0.01em]"
-              >
-                {step.title}
-              </h3>
-              <p
-                data-chapter-copy
-                className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-ivory/65 md:text-[16px]"
-              >
-                {step.desc}
-              </p>
-              {i === HEAT_CHAPTER && (
-                <p
-                  data-chapter-copy
-                  className="mt-4 font-mono text-[12px] text-industrial"
-                >
-                  {t("heatReadout")}
-                </p>
-              )}
+              <p data-chapter-num className="font-mono text-[13px] tracking-widest text-industrial">{String(i + 1).padStart(2, "0")}</p>
+              <h3 data-chapter-title className="font-heading mt-2 text-[clamp(24px,3vw,34px)] leading-tight font-semibold tracking-[-0.01em]">{step.title}</h3>
+              <p data-chapter-copy className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-ivory/65 md:text-[16px]">{step.desc}</p>
+              {i === HEAT_CHAPTER && <p data-chapter-copy className="mt-4 font-mono text-[12px] text-industrial">{t("heatReadout")}</p>}
             </li>
           ))}
         </ol>
@@ -327,22 +217,11 @@ export function ProcessShowcase() {
       <div className="mx-auto mt-16 max-w-[1200px] px-6">
         <div className="h-px w-full bg-ivory/10" />
         <div className="mt-8">
-          <p className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">
-            {t("checkpointsTitle")}
-          </p>
-          <ul
-            data-process-checkpoints
-            className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-3"
-          >
+          <p className="text-[11px] font-medium tracking-[0.15em] text-ivory/45 uppercase">{t("checkpointsTitle")}</p>
+          <ul data-process-checkpoints className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-3">
             {checkpoints.map((point) => (
-              <li
-                key={point}
-                className="flex items-center gap-2 text-[13px] text-ivory/70"
-              >
-                <span
-                  aria-hidden
-                  className="h-1 w-1 rounded-full bg-industrial"
-                />
+              <li key={point} className="flex items-center gap-2 text-[13px] text-ivory/70">
+                <span aria-hidden className="h-1 w-1 rounded-full bg-industrial" />
                 {point}
               </li>
             ))}
@@ -351,9 +230,7 @@ export function ProcessShowcase() {
 
         {/* The story ends on what to do next. */}
         <div className="mt-14 flex flex-col gap-6 border-t border-ivory/10 pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="font-heading max-w-[460px] text-[clamp(22px,2.6vw,30px)] leading-tight font-semibold tracking-[-0.01em]">
-            {t("ctaTitle")}
-          </p>
+          <p className="font-heading max-w-[460px] text-[clamp(22px,2.6vw,30px)] leading-tight font-semibold tracking-[-0.01em]">{t("ctaTitle")}</p>
           <div className="flex flex-wrap gap-3 text-[15px] font-medium">
             <Link
               href="/pallet-workshop"
