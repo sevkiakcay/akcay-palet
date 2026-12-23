@@ -100,11 +100,13 @@ and tied to the scroll in `Hero.tsx`.
 | Set | Used on | Frames | Total |
 |---|---|---|---|
 | `1920/` | ≥ 1024 px | 85 | 5.0 MB |
-| `1280/` | phones, portrait tablets | 43 | 1.5 MB |
+| `1280/` | phones, portrait tablets | 85 | 3.0 MB |
 | `poster-*` | everyone, LCP image | first frame | 16–75 KB (AVIF) |
 
 - Source: an AI-generated 3.9 s clip, so `source: "concept"` (label "Temsili görsel").
 - The EPAL/IPPC-style stamps on three blocks and the invented brand on the nail gun were painted out frame by frame.
+- In the source clip the nail gun slid off the top board during the second nailing. Frames `028`–`038` were
+  rebuilt from the clip's own frames so the tip stays on that board.
 - Still passages are thinned out and moving ones keep every frame, so each bit of scroll shows a change.
 - Frames load after the page is idle, coarse to fine; about a dozen stay decoded around the playhead.
 - To replace it with facility footage: export numbered frames from `000.webp`, update `count` and set `source: "facility"`.

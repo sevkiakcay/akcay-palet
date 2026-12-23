@@ -30,6 +30,8 @@ export type ScrubberOptions = {
 const FRAME_ASPECT = 16 / 9;
 /** Decoded frames kept around the playhead. A 1080p frame is 8 MB, so the whole film can't stay decoded. */
 const WINDOW = 5;
+/** Share of the step between two frames that is spent cross-fading. */
+const BLEND = 0.2;
 const PARALLEL = 4;
 
 const filmVertex = /* glsl */ `
@@ -301,7 +303,9 @@ export class FilmScrubber {
     const u = this.film.uniforms;
     u.uA.value = this.slots[useA].texture;
     u.uB.value = this.slots[useB].texture;
-    u.uMix.value = a === b ? 0 : Math.min(1, Math.max(0, (this.current - a) / (b - a)));
+    // A long cross-fade shows two nail guns when the hand moves fast, so only a short one softens the step.
+    const between = a === b ? 0 : (this.current - a) / (b - a);
+    u.uMix.value = Math.min(1, Math.max(0, (between - 0.5) / BLEND + 0.5));
     u.uScale.value = scale + (1 - scale) * smooth(0.05, 0.6, progress);
     this.dust.uniforms.uProgress.value = progress;
     this.renderer.render(this.scene, this.camera);

@@ -83,7 +83,7 @@ export const MEDIA = {
   heroFilm: {
     sets: [
       { minWidth: 1024, dir: "/cinematic/hero-scroll/1920", count: 85 },
-      { minWidth: 0, dir: "/cinematic/hero-scroll/1280", count: 43 },
+      { minWidth: 0, dir: "/cinematic/hero-scroll/1280", count: 85 },
     ],
     poster: { base: "/cinematic/hero-scroll/poster", widths: [640, 960, 1400, 1920], width: 1920, height: 1080 },
     source: "concept",
