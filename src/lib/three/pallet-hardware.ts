@@ -26,10 +26,45 @@ export function nailHeadGeometry() {
  */
 export function galvanizedMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: 0xb4b8bc,
-    metalness: 0.9,
-    roughness: 0.4,
+    color: 0x8f9294,
+    metalness: 0.85,
+    roughness: 0.48,
     envMapIntensity: 1.1,
+  });
+}
+
+/** Radius of the bruised, shaded wood around a driven head. */
+export const NAIL_DIMPLE_RADIUS = 0.0074;
+
+/** Flat disc for the dimple, lying on the deck (y up). */
+export function nailDimpleGeometry() {
+  return new THREE.CircleGeometry(NAIL_DIMPLE_RADIUS, 20).rotateX(-Math.PI / 2);
+}
+
+/** The dimple a nail gun leaves: dark at the head, fading into the board. Dispose its map with it. */
+export function nailDimpleMaterial() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d");
+  if (x) {
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(40,22,10,0.95)");
+    g.addColorStop(0.55, "rgba(40,22,10,0.85)");
+    g.addColorStop(0.72, "rgba(58,33,15,0.32)");
+    g.addColorStop(1, "rgba(58,33,15,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({
+    map,
+    transparent: true,
+    depthWrite: false,
+    roughness: 1,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
 }
 

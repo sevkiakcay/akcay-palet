@@ -61,7 +61,8 @@ export function palletParts(d: PalletDesign): PalletParts {
   });
 
   // Nails wherever a top board crosses a cross board (block pallet) or a stringer (stringer pallet):
-  // three across boards 130 mm and wider (the outer boards of a Euro-size deck), two across narrower ones.
+  // three across boards 130 mm and wider (the outer boards of a Euro-size deck), two across narrower ones,
+  // staggered along the board so a row of nails doesn't split it.
   const nails: PalletNail[] = [];
   const tops = boxes.filter((b) => b.k === "top");
   const supports = boxes.filter((b) => b.k === (d.type === "blok" ? "cross" : "stringer"));
@@ -79,8 +80,9 @@ export function palletParts(d: PalletDesign): PalletParts {
       const across = acrossX ? x1 - x0 : z1 - z0;
       const spreadMM = (across / 2) * 0.6;
       for (const sgn of across >= 130 ? [-1, 0, 1] : [-1, 1]) {
-        const nx = acrossX ? cx + sgn * spreadMM : cx;
-        const nz = acrossX ? cz : cz + sgn * spreadMM;
+        const along = Math.min(15, (acrossX ? z1 - z0 : x1 - x0) * 0.2) * (sgn === 0 ? -1 : 1) * (across >= 130 ? 1 : sgn);
+        const nx = acrossX ? cx + sgn * spreadMM : cx + along;
+        const nz = acrossX ? cz + along : cz + sgn * spreadMM;
         nails.push({ pos: [(nx - d.L / 2) * MM, t.y1 * MM, (nz - d.W / 2) * MM] });
       }
     }

@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import type { PalletDesign } from "@/lib/pallet/model";
 import { PineLibrary } from "@/lib/three/pine-textures";
 import { htStampTexture, redrawMarks, STAMP_FONT } from "@/lib/three/pallet-decals";
-import { galvanizedMaterial, nailHeadGeometry } from "@/lib/three/pallet-hardware";
+import { galvanizedMaterial, nailDimpleGeometry, nailDimpleMaterial, nailHeadGeometry } from "@/lib/three/pallet-hardware";
 import { buildWorkshopPallet, type BuiltPallet } from "./workshop-pallet";
 import { createStudio, type Studio } from "./workshop-studio";
 import { Sawdust } from "./sawdust";
@@ -48,6 +48,8 @@ type SceneState = {
   htTexture: THREE.Texture;
   nailGeometry: THREE.BufferGeometry;
   nailMaterial: THREE.Material;
+  dimpleGeometry: THREE.BufferGeometry;
+  dimpleMaterial: THREE.MeshStandardMaterial;
   anisotropy: number;
   dust: Sawdust;
   pallet: BuiltPallet | null;
@@ -294,6 +296,8 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
       htTexture: htStampTexture(anisotropy),
       nailGeometry: nailHeadGeometry(),
       nailMaterial: galvanizedMaterial(),
+      dimpleGeometry: nailDimpleGeometry(),
+      dimpleMaterial: nailDimpleMaterial(),
       anisotropy,
       dust,
       pallet: null,
@@ -308,6 +312,9 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     };
     stateRef.current = s;
+    s.pine.onPaint(() => {
+      s.dirty = true;
+    });
     // A drag takes over from any camera move in flight.
     const onStart = () => {
       s.camTween?.kill();
@@ -384,6 +391,9 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
       s.htTexture.dispose();
       s.nailGeometry.dispose();
       s.nailMaterial.dispose();
+      s.dimpleGeometry.dispose();
+      s.dimpleMaterial.map?.dispose();
+      s.dimpleMaterial.dispose();
       renderer.dispose();
       stateRef.current = null;
     };

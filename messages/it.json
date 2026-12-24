@@ -602,6 +602,10 @@
     "construction": "Struttura",
     "wood": "Legno",
     "components": "Componenti",
-    "componentsHint": "Tocca un componente per evidenziarlo nella vista 3D."
+    "componentsHint": "Tocca un componente per evidenziarlo nella vista 3D.",
+    "studio": "Studio",
+    "rotate": "Rotazione automatica",
+    "assembly": "Montaggio",
+    "join": "Assembla"
   }
 }

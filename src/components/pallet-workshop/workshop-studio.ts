@@ -76,15 +76,15 @@ function contactTexture() {
 }
 
 /**
- * Neo-industrial product studio: ACES filmic tone mapping, a soft
+ * Neo-industrial product studio: neutral tone mapping (true wood colour), a soft
  * RoomEnvironment reflection (industrial daylight), and a three-point rig —
  * warm daylight key casting soft shadows, cool rim for edge separation on the
  * pine, warm ivory fill — over a matte graphite concrete floor with a soft
  * contact shadow under the pallet.
  */
 export function createStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene): Studio {
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.84;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   // PCFSoftShadowMap was removed in three r186; PCFShadowMap now filters softly and honours `shadow.radius`.

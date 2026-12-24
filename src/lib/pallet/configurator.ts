@@ -3,7 +3,7 @@
  * top of the Workshop model, plus the deep link that carries the result into
  * the Workshop (and its quote form). Pure and language-free.
  */
-import { BASE, PRESETS, type PalletDesign, type PalletType, type PresetId, type WoodKey } from "@/lib/pallet/model";
+import { BASE, EURO, PRESETS, type PalletDesign, type PalletType, type PresetId, type WoodKey } from "@/lib/pallet/model";
 import { sanitizeDesign } from "@/lib/pallet/quote";
 
 export type QuickPresetId = "80x120" | "100x120" | "80x100" | `cp${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
@@ -61,12 +61,18 @@ export function matchPreset(c: QuickConfig): QuickPresetId | null {
   return QUICK_PRESETS.find((p) => p.L === c.L && p.W === c.W && p.topN === c.topN)?.id ?? null;
 }
 
+/** The standard 80 × 120 block pallet, which has its own board layout. */
+function isEuro(c: QuickConfig) {
+  return c.type === "blok" && c.L === EURO.L && c.W === EURO.W && c.topN === EURO.tops.length;
+}
+
 /**
  * Full Workshop design for a quick config: the base block pallet (or the
  * Workshop's stringer build), with top boards narrowed when needed so the deck
  * still has gaps (never wider than the base 120 mm).
  */
 export function quickDesign(c: QuickConfig): PalletDesign {
+  if (isEuro(c)) return { ...EURO, wood: c.wood };
   const fit = Math.floor((c.W * 0.82) / c.topN / 5) * 5;
   const topW = Math.max(60, Math.min(BASE.topW, fit));
   const build = c.type === "kizak" ? STRINGER_BUILD : {};
@@ -76,6 +82,8 @@ export function quickDesign(c: QuickConfig): PalletDesign {
 /** Query for /pallet-workshop that rebuilds `c` there; with `quote`, the quote form opens on arrival. */
 export function workshopQuery(c: QuickConfig, quote: boolean) {
   const d = quickDesign(c);
+  const extra = { ...(c.load > 0 && { load: String(c.load) }), ...(quote && { quote: "1" }) };
+  if (isEuro(c)) return { preset: "eu", wood: d.wood, ...extra };
   return {
     preset: "custom",
     type: d.type,
@@ -94,8 +102,7 @@ export function workshopQuery(c: QuickConfig, quote: boolean) {
       botW: String(d.botW),
       botT: String(d.botT),
     }),
-    ...(c.load > 0 && { load: String(c.load) }),
-    ...(quote && { quote: "1" }),
+    ...extra,
   };
 }
 
@@ -123,7 +130,10 @@ export function parseWorkshopStart(search: string): WorkshopStart | null {
   const explicit = Object.keys(raw).length > 0;
   if (!preset && !explicit) return null;
   const base = PRESETS.find((p) => p.id === preset);
-  const design = sanitizeDesign({ ...BASE, ...base?.d, ...raw });
+  // A preset's per-board layout only fits its own deck: drop it when the link sets other sizes.
+  const resized = Object.keys(raw).some((k) => k !== "wood");
+  const own = resized ? { topCustom: false, tops: [], midW: 0 } : {};
+  const design = sanitizeDesign({ ...BASE, ...base?.d, ...own, ...raw });
   const load = Math.min(QUICK_LIMITS.load.max, Math.max(0, Math.round(Number(q.get("load")) || 0)));
   return { preset: explicit ? "custom" : (preset ?? "custom"), design, load, openQuote: q.get("quote") === "1", explicit };
 }

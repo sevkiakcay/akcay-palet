@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { WOOD, type PalletDesign, type PartKind } from "@/lib/pallet/model";
 import { frontFaceLocal, palletParts, stampTargets, worldSize, LAYER_COUNT } from "@/lib/three/pallet-parts";
-import { pineMaterial, retainPineLibrary, sharedPineLibrary } from "@/lib/three/pine-textures";
+import { occlusionMap, pineMaterial, retainPineLibrary, sharedPineLibrary, timberGeometry, timberTint, type PineQuality } from "@/lib/three/pine-textures";
 import { brandStampTexture, decalMaterial, htStampTexture, isHeatTreated, redrawMarks, STAMP_FONT } from "@/lib/three/pallet-decals";
-import { galvanizedMaterial, nailHeadGeometry, nailJitter, NAIL_HEAD_HEIGHT } from "@/lib/three/pallet-hardware";
+import { galvanizedMaterial, nailDimpleGeometry, nailDimpleMaterial, nailHeadGeometry, nailJitter, NAIL_HEAD_HEIGHT } from "@/lib/three/pallet-hardware";
 import { staggered, type StageMotion } from "./motion";
 
 type Props = {
@@ -18,6 +17,9 @@ type Props = {
   stamp?: boolean;
   /** Tint every part of this kind in the brand orange (component legend), dim the rest slightly. */
   highlight?: PartKind | null;
+  quality?: PineQuality;
+  /** Technical view: flat faces with outlined edges instead of wood. */
+  technical?: boolean;
 };
 
 /** Industrial orange, for highlights and callouts only. */
@@ -41,33 +43,32 @@ function hash(n: number) {
  * design changes and on unmount; the pine maps live in a shared, ref-counted
  * library.
  */
-export function ProceduralPallet({ design, motion, stamp = true, highlight = null }: Props) {
+export function ProceduralPallet({ design, motion, stamp = true, highlight = null, quality = "medium", technical = false }: Props) {
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
   const { parts, nails } = useMemo(() => palletParts(design), [design]);
   const woodHex = WOOD[design.wood].color;
   const anisotropy = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
-  const pine = useMemo(() => sharedPineLibrary("medium", anisotropy), [anisotropy]);
+  const pine = useMemo(() => sharedPineLibrary(quality, anisotropy), [quality, anisotropy]);
   useEffect(() => retainPineLibrary(pine), [pine]);
+  useEffect(() => pine.onPaint(invalidate), [pine, invalidate]);
 
   const built = useMemo(() => {
     let boardSlot = 0;
     let blockSlot = 0;
     return parts.map((p, i) => {
-      const radius = Math.min(0.0035, Math.min(...p.size) / 5);
-      const geo = new RoundedBoxGeometry(p.size[0], p.size[1], p.size[2], 2, radius);
-      const support = p.kind === "block" || p.kind === "stringer";
+      const geo = timberGeometry(p.size, 2);
+      const ao = occlusionMap(p.kind);
       const isBlock = p.kind === "block";
       let face: THREE.MeshStandardMaterial;
       let end: THREE.MeshStandardMaterial;
       if (isBlock && design.blkMat === "pres") {
-        face = pineMaterial(pine.chip(), { bump: 2 });
+        face = pineMaterial(pine.chip(), { bump: 2, ao });
         end = face;
       } else {
         const maps = pine.face(woodHex, isBlock ? "block" : "board", isBlock ? blockSlot++ : boardSlot++);
-        // Blocks and stringers are cut from heavier stock and read a touch darker.
-        face = pineMaterial(maps, { tint: support ? 0xeee2d4 : 0xffffff });
-        end = pineMaterial(pine.end(woodHex, i), { bump: 1, tint: support ? 0xe6d8c8 : 0xf4ece2 });
+        face = pineMaterial(maps, { tint: timberTint(p.kind, false), ao });
+        end = pineMaterial(pine.end(woodHex, i), { bump: 1, tint: timberTint(p.kind, true), ao });
       }
       const mats = [...new Set([face, end])];
       const s = p.seed;
@@ -81,6 +82,33 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
       return { part: p, geo, material: [end, end, face, face, face, face], mats, scatter };
     });
   }, [parts, pine, woodHex, design.blkMat]);
+
+  // Flat materials and outlines for the technical view, made only when it is first opened.
+  const drawing = useMemo(() => {
+    if (!technical) return null;
+    const fill = (color: number) => new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, toneMapped: false });
+    return {
+      plain: fill(0x253238),
+      lit: fill(0x603723),
+      line: new THREE.LineBasicMaterial({ color: 0xd0e0e0, toneMapped: false }),
+      edges: parts.map((p) => {
+        const box = new THREE.BoxGeometry(...p.size);
+        const e = new THREE.EdgesGeometry(box);
+        box.dispose();
+        return e;
+      }),
+    };
+  }, [technical, parts]);
+  useEffect(
+    () => () => {
+      if (!drawing) return;
+      drawing.plain.dispose();
+      drawing.lit.dispose();
+      drawing.line.dispose();
+      drawing.edges.forEach((e) => e.dispose());
+    },
+    [drawing],
+  );
   useEffect(
     () => () =>
       built.forEach((b) => {
@@ -155,22 +183,28 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
 
   const nailGeo = useMemo(() => nailHeadGeometry(), []);
   const nailMat = useMemo(() => galvanizedMaterial(), []);
+  const dimpleGeo = useMemo(() => nailDimpleGeometry(), []);
+  const dimpleMat = useMemo(() => nailDimpleMaterial(), []);
   useEffect(
     () => () => {
       nailGeo.dispose();
       nailMat.dispose();
+      dimpleGeo.dispose();
+      dimpleMat.map?.dispose();
+      dimpleMat.dispose();
     },
-    [nailGeo, nailMat],
+    [nailGeo, nailMat, dimpleGeo, dimpleMat],
   );
   const jitter = useMemo(() => nails.map((_, i) => nailJitter(i)), [nails]);
 
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const htRef = useRef<THREE.Mesh>(null);
   const nailMesh = useRef<THREE.InstancedMesh>(null);
+  const dimpleMesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   // A new highlight only needs one fresh frame; the materials are updated in it.
-  useEffect(() => invalidate(), [highlight, invalidate]);
+  useEffect(() => invalidate(), [highlight, technical, invalidate]);
 
   useFrame(() => {
     const m = motion.current;
@@ -182,7 +216,9 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
       const p = b.part;
       const lit = highlight !== null && p.kind === highlight;
       const dim = highlight !== null && !lit;
-      for (const mat of new Set(mesh.material as THREE.MeshStandardMaterial[])) {
+      for (const mat of b.mats) {
+        // Once the layers part, light reaches between them.
+        mat.aoMapIntensity = 1 - Math.min(1, m.lift / 0.12);
         mat.emissive.copy(lit ? HIGHLIGHT : NO_GLOW);
         mat.emissiveIntensity = lit ? 0.55 : 0;
         mat.opacity = dim ? 0.38 : 1;
@@ -213,6 +249,14 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
     nails.forEach((n, i) => {
       const k = staggered(m.nails, i / Math.max(1, nails.length - 1), 0.8);
       const j = jitter[i];
+      const dimples = dimpleMesh.current;
+      if (dimples) {
+        dummy.scale.setScalar(k < 0.999 || m.scatter > 0.001 || m.lay > 0.001 ? 0 : 1);
+        dummy.position.set(n.pos[0] * out, n.pos[1] + TOP_LAYER * m.lift + 0.0002, n.pos[2] * out);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        dimples.setMatrixAt(i, dummy.matrix);
+      }
       dummy.scale.setScalar(k <= 0.001 || m.scatter > 0.001 || m.lay > 0.001 ? 0 : 1);
       dummy.position.set(n.pos[0] * out, n.pos[1] + TOP_LAYER * m.lift - j.sink - NAIL_HEAD_HEIGHT * 0.25 + (1 - k) * NAIL_DROP, n.pos[2] * out);
       dummy.rotation.set(j.tilt, j.yaw, j.tilt * 0.6);
@@ -220,6 +264,7 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
       inst.setMatrixAt(i, dummy.matrix);
     });
     inst.instanceMatrix.needsUpdate = true;
+    if (dimpleMesh.current) dimpleMesh.current.instanceMatrix.needsUpdate = true;
   });
 
   /** Where the marks sit on their parts' front faces, and how big they are. */
@@ -228,7 +273,7 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
       if (i < 0) return null;
       const p = built[i].part;
       const ws = worldSize(p);
-      const w = Math.min(wMax, ws[0] * 0.88, ws[1] * 0.86 * aspect);
+      const w = Math.min(wMax, ws[0] * 0.92, ws[1] * 0.86 * aspect);
       return { position: frontFaceLocal(p, ox), rotation: [0, -p.rotY, 0] as [number, number, number], args: [w, w / aspect] as [number, number] };
     };
     const htPart = targets.ht >= 0 ? built[targets.ht].part : null;
@@ -248,16 +293,17 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
               meshes.current[i] = el;
             }}
             geometry={b.geo}
-            material={b.material}
+            material={drawing ? (highlight === p.kind ? drawing.lit : drawing.plain) : b.material}
             castShadow
             receiveShadow
           >
-            {brandMark && placements.brand && i === targets.brand && (
+            {drawing && <lineSegments geometry={drawing.edges[i]} material={drawing.line} />}
+            {!technical && brandMark && placements.brand && i === targets.brand && (
               <mesh position={placements.brand.position} rotation={placements.brand.rotation} material={brandMark.mat} renderOrder={2}>
                 <planeGeometry args={placements.brand.args} />
               </mesh>
             )}
-            {htMark && placements.ht && i === targets.ht && (
+            {!technical && htMark && placements.ht && i === targets.ht && (
               <mesh ref={htRef} position={placements.ht.position} rotation={placements.ht.rotation} material={htMark.mat} renderOrder={2}>
                 <planeGeometry args={placements.ht.args} />
               </mesh>
@@ -266,7 +312,10 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
         );
       })}
       {nails.length > 0 && (
-        <instancedMesh key={nails.length} ref={nailMesh} args={[nailGeo, nailMat, nails.length]} castShadow />
+        <group key={nails.length}>
+          <instancedMesh ref={nailMesh} args={[nailGeo, nailMat, nails.length]} castShadow frustumCulled={false} />
+          <instancedMesh ref={dimpleMesh} args={[dimpleGeo, dimpleMat, nails.length]} receiveShadow renderOrder={1} frustumCulled={false} />
+        </group>
       )}
     </group>
   );

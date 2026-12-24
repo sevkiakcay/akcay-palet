@@ -85,11 +85,11 @@ Use `"facility"` only if the model is a scan or a CAD export of Akçay Palet's r
 
 ## Still images
 
-- `public/cinematic/hero/hero-studio-{640,1000,1400}.{avif,webp}`: a transparent render of the procedural pallet, served by `<StudioStill>` through `<picture>`, `srcset` and `sizes`. The hero preloads it as the LCP image.
-- To regenerate after changing the procedural model, render on a transparent background at 1400 × 710, then:
+- `public/cinematic/hero/pine-studio-{640,1000,1400}.{avif,webp}`: a transparent render of the home configurator's pallet (daylight studio, dimensions off; 1400 × 800, cropped from the 4:3 stage at full width so it lines up with the live 3D), served by `<StudioStill>` through `<picture>`, `srcset` and `sizes`. The hero preloads it as the LCP image.
+- To regenerate after changing the procedural model, render on a transparent background at 1400 × 800, then:
 
 ```bash
-node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio.webp").resize(w).avif({quality:55}).toFile(`hero-studio-${w}.avif`);s("hero-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`hero-studio-${w}.webp`)}'
+node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("pine-studio.webp").resize(w).avif({quality:55}).toFile(`pine-studio-${w}.avif`);s("pine-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`pine-studio-${w}.webp`)}'
 ```
 
 ## Hero scroll film (in use)
@@ -138,3 +138,7 @@ None of these exist yet. The site uses the fallback shown.
 | 10 | Pallet GLB (scan/CAD of the EUR 1200 × 800) | `palletModel` | Blender/CAD (`facility` only if it is the real product) | Procedural model |
 | 11 | Open Graph image without certification marks | `src/lib/seo.ts` | Render of the procedural pallet plus wordmark, 1200 × 630 | Current `hero-og.jpg` (shows marks; replace) |
 | 12 | Proof that Akçay Palet may use "EPAL" | Products copy ("EUR/EPAL ölçü standardı") | Licence document | Copy unchanged; see report |
+
+## Pine texture
+
+`public/textures/pine-boards.webp` (colour) and `pine-boards-data.webp` (R = height, G = roughness) hold six real boards, cut from the photo in the owner's `Akcay-Palet-Studio.html`. Rebuild them with `python3 scripts/build-pine-textures.py <photo> public/textures`. Every board and block in 3D takes its own cut, stretch and mirroring from this atlas.

@@ -602,6 +602,10 @@
     "construction": "Construction",
     "wood": "Essence",
     "components": "Composants",
-    "componentsHint": "Touchez un composant pour le repérer dans la vue 3D."
+    "componentsHint": "Touchez un composant pour le repérer dans la vue 3D.",
+    "studio": "Studio",
+    "rotate": "Rotation automatique",
+    "assembly": "Montage",
+    "join": "Assembler"
   }
 }

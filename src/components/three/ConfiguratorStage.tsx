@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import * as THREE from "three";
 import type { PalletDesign, PartKind } from "@/lib/pallet/model";
 import { palletParts } from "@/lib/three/pallet-parts";
-import { DimensionLines, DIM_OFFSET } from "./DimensionLines";
+import { BOARD_LEADER, DimensionLines, DIM_OFFSET } from "./DimensionLines";
 import { createMotion, type StageMotion } from "./motion";
 import { ProceduralPallet } from "./ProceduralPallet";
 import Stage3D from "./Stage3D";
@@ -19,7 +19,14 @@ type Labels = { L: string; W: string; H: string; board: string };
 
 type Props = {
   design: PalletDesign;
-  exploded: boolean;
+  /** How far the layers are apart, 0 (assembled) to 1. */
+  explode: number;
+  /** The change comes from dragging the slider: follow it closely instead of easing over. */
+  scrubbing: boolean;
+  autoRotate: boolean;
+  /** The visitor took hold of the pallet. */
+  onGrab: () => void;
+  technical: boolean;
   showDims: boolean;
   /** Wheel/pinch zoom only once the visitor has engaged the stage, so scrolling past it never gets captured. */
   zoomEnabled: boolean;
@@ -34,10 +41,16 @@ type Props = {
   onReady: () => void;
 };
 
-const VIEW_DIR = new THREE.Vector3(1.15, 0.85, 1.35).normalize();
+/** Three-quarter view from the front right, a little above. */
+const VIEW_DIR = new THREE.Vector3(0.52, 0.47, 0.73).normalize();
+/** A long lens: boards stay almost parallel, as in a product photo. */
+const FOV = 16;
+const LIFT = 0.17;
 
 function fitDistance(size: { L: number; W: number }) {
-  return Math.max(size.L, size.W) * 2.15 + 0.6;
+  // Width of the pallet as this view shows it, with room for the dimension chips.
+  const seen = size.L * 0.81 + size.W * 0.58;
+  return (seen * 1.15) / (2 * Math.tan((FOV / 2) * (Math.PI / 180)) * (4 / 3)) + 0.5;
 }
 
 /** Orbit with damping; re-frames when the footprint changes; reset and step zoom for the on-screen buttons. */
@@ -45,19 +58,39 @@ function Camera({
   size,
   zoomEnabled,
   controlRef,
+  motion,
+  autoRotate,
+  onGrab,
 }: {
   size: { L: number; W: number; H: number };
   zoomEnabled: boolean;
   controlRef: Props["controlRef"];
+  motion: RefObject<StageMotion>;
+  autoRotate: boolean;
+  onGrab: () => void;
 }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const invalidate = useThree((s) => s.invalidate);
   const dist = fitDistance(size);
+  const raised = useRef(0);
+
+  // The exploded stack is taller: keep its middle in the frame and step back a little.
+  useFrame(({ camera }) => {
+    const c = controls.current;
+    const lift = motion.current.lift;
+    if (!c || lift === raised.current) return;
+    const dy = (lift - raised.current) * 1.5;
+    raised.current = lift;
+    c.target.y += dy;
+    camera.position.y += dy;
+    camera.zoom = 1 - 0.14 * (lift / LIFT);
+    camera.updateProjectionMatrix();
+  });
 
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
-    const target = new THREE.Vector3(0, size.H / 2, 0);
+    const target = new THREE.Vector3(0, size.H / 2 + raised.current * 1.5, 0);
     const dir = c.object.position.clone().sub(c.target).normalize();
     c.target.copy(target);
     c.object.position.copy(target).addScaledVector(dir.lengthSq() > 0 ? dir : VIEW_DIR, dist);
@@ -96,6 +129,9 @@ function Camera({
       enableDamping
       dampingFactor={0.08}
       enablePan={false}
+      autoRotate={autoRotate}
+      autoRotateSpeed={2.2}
+      onStart={onGrab}
       enableZoom={zoomEnabled}
       minDistance={dist * 0.45}
       maxDistance={dist * 1.8}
@@ -111,8 +147,8 @@ function dimAnchors({ L, W, H }: { L: number; W: number; H: number }, o: number)
   return [
     new THREE.Vector3(0, 0.001, W / 2 + o + 0.06),
     new THREE.Vector3(L / 2 + o + 0.1, 0.001, 0),
-    new THREE.Vector3(-L / 2 - o - 0.1, H / 2, W / 2),
-    new THREE.Vector3(L / 2 - 0.05, H + 0.05, W / 2),
+    new THREE.Vector3(-L / 2 - o + 0.02, H + 0.055, W / 2),
+    new THREE.Vector3(L * 0.3, H + BOARD_LEADER, -W / 2 + 0.05),
   ];
 }
 
@@ -136,39 +172,39 @@ function LabelPins({ anchors, chips }: { anchors: Anchors; chips: RefObject<(HTM
   return null;
 }
 
-function Explode({ motion, exploded, reducedMotion }: { motion: RefObject<StageMotion>; exploded: boolean; reducedMotion: boolean }) {
+function Explode({ motion, explode, scrubbing, reducedMotion }: { motion: RefObject<StageMotion>; explode: number; scrubbing: boolean; reducedMotion: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    const target = { lift: exploded ? 0.1 : 0, spread: exploded ? 0.07 : 0 };
     const tween = gsap.to(motion.current, {
-      ...target,
-      duration: reducedMotion ? 0 : 0.9,
-      ease: "power3.inOut",
+      lift: explode * LIFT,
+      duration: reducedMotion ? 0 : scrubbing ? 0.18 : 0.9,
+      ease: scrubbing ? "power2.out" : "power3.inOut",
       onUpdate: invalidate,
       onComplete: invalidate,
     });
     return () => {
       tween.kill();
     };
-  }, [exploded, reducedMotion, motion, invalidate]);
+  }, [explode, scrubbing, reducedMotion, motion, invalidate]);
   return null;
 }
 
-export default function ConfiguratorStage({ design, exploded, showDims, zoomEnabled, reducedMotion, labels, highlight, label, controlRef, onContextLost, onReady }: Props) {
+export default function ConfiguratorStage({ design, explode, scrubbing, autoRotate, onGrab, technical, showDims, zoomEnabled, reducedMotion, labels, highlight, label, controlRef, onContextLost, onReady }: Props) {
   const motion = useRef(createMotion());
   const chips = useRef<(HTMLSpanElement | null)[]>([]);
   const size = useMemo(() => palletParts(design).size, [design]);
   const anchors = useMemo(() => dimAnchors(size, DIM_OFFSET), [size]);
-  const dimsVisible = showDims && !exploded;
+  const footprint = useMemo<[number, number]>(() => [size.L, size.W], [size]);
+  const dimsVisible = showDims && explode < 0.01;
   const chipText = [labels.L, labels.W, labels.H, labels.board];
   return (
     <>
-      <Stage3D label={label} onContextLost={onContextLost} onReady={onReady} camera={{ fov: 30, position: [2.2, 1.6, 2.6] }}>
-        <Camera size={size} zoomEnabled={zoomEnabled} controlRef={controlRef} />
-        <Explode motion={motion} exploded={exploded} reducedMotion={reducedMotion} />
-        <StudioLights motion={motion} />
-        <ProceduralPallet design={design} motion={motion} highlight={highlight} />
-        <DimensionLines size={size} visible={dimsVisible} />
+      <Stage3D label={label} onContextLost={onContextLost} onReady={onReady} look="daylight" camera={{ fov: FOV, position: [VIEW_DIR.x * 5, VIEW_DIR.y * 5, VIEW_DIR.z * 5] }}>
+        <Camera size={size} zoomEnabled={zoomEnabled} controlRef={controlRef} motion={motion} autoRotate={autoRotate} onGrab={onGrab} />
+        <Explode motion={motion} explode={explode} scrubbing={scrubbing} reducedMotion={reducedMotion} />
+        {!technical && <StudioLights motion={motion} look="daylight" shadowMap={2048} footprint={footprint} />}
+        <ProceduralPallet design={design} motion={motion} highlight={highlight} technical={technical} quality="high" />
+        <DimensionLines size={size} visible={dimsVisible} board />
         <LabelPins anchors={anchors} chips={chips} />
       </Stage3D>
       <div aria-hidden className={dimsVisible ? "pointer-events-none absolute inset-0 overflow-hidden" : "hidden"}>
@@ -178,7 +214,7 @@ export default function ConfiguratorStage({ design, exploded, showDims, zoomEnab
             ref={(el) => {
               chips.current[i] = el;
             }}
-            className="absolute top-0 left-0 rounded-sm bg-graphite/85 px-1.5 py-0.5 font-mono text-[10.5px] leading-none whitespace-nowrap text-ivory ring-1 ring-industrial/60 [direction:ltr]"
+            className="absolute top-0 left-0 rounded-full bg-[#171514]/95 px-2 py-1 font-mono text-[10.5px] leading-none whitespace-nowrap text-[#fff3e4] ring-1 ring-[#a8502e] sm:px-2.5 sm:py-1.5 sm:text-[12px] [direction:ltr]"
           >
             {text}
           </span>

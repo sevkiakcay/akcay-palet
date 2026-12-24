@@ -15,6 +15,8 @@ type Props = {
   onReady?: () => void;
   camera?: { position?: [number, number, number]; fov?: number };
   shadows?: boolean;
+  /** "daylight": bright studio on a light backdrop; keeps photographed wood at its own colour. */
+  look?: "graphite" | "daylight";
   className?: string;
   /** Extra condition for rendering, e.g. a section being pinned; combined with on-screen visibility. */
   active?: boolean;
@@ -23,10 +25,11 @@ type Props = {
 /**
  * Shared R3F canvas: transparent (the section paints the backdrop), renders
  * only when asked (`frameloop="demand"`; drivers call `invalidate()`), stops
- * entirely while scrolled out of view, caps the pixel ratio at 2, and reports
+ * entirely while scrolled out of view, caps the pixel ratio at 2 (at least 1.5 in
+ * daylight, where dark edges on a pale floor show every stair-step), and reports
  * context loss so the caller can fall back to a still image.
  */
-export default function Stage3D({ children, label, onContextLost, onReady, camera, shadows = true, className, active = true }: Props) {
+export default function Stage3D({ children, label, onContextLost, onReady, camera, shadows = true, look = "graphite", className, active = true }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const lostRef = useRef(onContextLost);
@@ -49,14 +52,14 @@ export default function Stage3D({ children, label, onContextLost, onReady, camer
     <div ref={wrapRef} role="img" aria-label={label} className={cn("absolute inset-0", className)}>
       <Canvas
         frameloop={visible && active ? "demand" : "never"}
-        dpr={[1, 2]}
+        dpr={look === "daylight" ? [1.5, 2] : [1, 2]}
         shadows={shadows ? "percentage" : false}
         camera={{ fov: camera?.fov ?? 32, near: 0.05, far: 40, position: camera?.position ?? [2.4, 1.5, 2.8] }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
-          // Same tone mapping as the workshop studio, so the pine has one colour across the site.
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 0.92;
+          // Neutral keeps the photographed pine at its own colour (ACES bleaches it); same as the workshop studio.
+          gl.toneMapping = THREE.NeutralToneMapping;
+          gl.toneMappingExposure = look === "daylight" ? 1 : 0.84;
           gl.domElement.addEventListener(
             "webglcontextlost",
             (e) => {

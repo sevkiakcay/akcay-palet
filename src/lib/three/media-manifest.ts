@@ -66,10 +66,10 @@ export const MEDIA = {
 
   /** Transparent render of the procedural pallet: `${base}-${width}.{avif,webp}`. */
   still: {
-    base: "/cinematic/hero/hero-studio",
+    base: "/cinematic/hero/pine-studio",
     widths: [640, 1000, 1400],
     width: 1400,
-    height: 710,
+    height: 800,
   },
 
   /**
