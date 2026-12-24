@@ -439,7 +439,8 @@
       "top": "Üst",
       "front": "Ön",
       "side": "Yan",
-      "under": "Alt"
+      "under": "Alt",
+      "stamp": "Damga"
     },
     "hint": "Sürükle: döndür · Tekerlek: yakınlaş",
     "canvasLabel": "Paletin 3 boyutlu görünümü",

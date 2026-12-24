@@ -439,7 +439,8 @@
       "top": "Top",
       "front": "Front",
       "side": "Side",
-      "under": "Below"
+      "under": "Below",
+      "stamp": "Stamp"
     },
     "hint": "Drag: rotate · Wheel: zoom",
     "canvasLabel": "3D view of the pallet",

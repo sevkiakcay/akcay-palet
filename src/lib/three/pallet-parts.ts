@@ -60,7 +60,8 @@ export function palletParts(d: PalletDesign): PalletParts {
     };
   });
 
-  // Two nails wherever a top board crosses a cross board (block pallet) or a stringer (stringer pallet).
+  // Nails wherever a top board crosses a cross board (block pallet) or a stringer (stringer pallet):
+  // three across boards 130 mm and wider (the outer boards of a Euro-size deck), two across narrower ones.
   const nails: PalletNail[] = [];
   const tops = boxes.filter((b) => b.k === "top");
   const supports = boxes.filter((b) => b.k === (d.type === "blok" ? "cross" : "stringer"));
@@ -73,10 +74,11 @@ export function palletParts(d: PalletDesign): PalletParts {
       if (x1 - x0 < 10 || z1 - z0 < 10) continue;
       const cx = (x0 + x1) / 2;
       const cz = (z0 + z1) / 2;
-      // Spread the pair across the board's width, inset from its edges.
+      // Spread them across the board's width, inset from its edges.
       const acrossX = t.x1 - t.x0 < t.z1 - t.z0;
-      const spreadMM = ((acrossX ? x1 - x0 : z1 - z0) / 2) * 0.55;
-      for (const sgn of [-1, 1]) {
+      const across = acrossX ? x1 - x0 : z1 - z0;
+      const spreadMM = (across / 2) * 0.6;
+      for (const sgn of across >= 130 ? [-1, 0, 1] : [-1, 1]) {
         const nx = acrossX ? cx + sgn * spreadMM : cx;
         const nz = acrossX ? cz : cz + sgn * spreadMM;
         nails.push({ pos: [(nx - d.L / 2) * MM, t.y1 * MM, (nz - d.W / 2) * MM] });
@@ -85,4 +87,40 @@ export function palletParts(d: PalletDesign): PalletParts {
   }
 
   return { parts, nails, size: { L: d.L * MM, W: d.W * MM, H: H * MM } };
+}
+
+/**
+ * Faces that carry the marks, as part indexes: the buyer's brand on the
+ * front-centre block (or the front stringer's middle), the ISPM-15 mark on the
+ * front-right block (or the front stringer's right end). Front = +z, right = +x.
+ */
+export function stampTargets(parts: PalletPart[]): { brand: number; ht: number } {
+  let brand = -1;
+  let ht = -1;
+  parts.forEach((p, i) => {
+    if (p.kind !== "block" && p.kind !== "stringer") return;
+    const front = (j: number) => p.pos[2] > parts[j].pos[2] + 1e-4;
+    const level = (j: number) => Math.abs(p.pos[2] - parts[j].pos[2]) <= 1e-4;
+    if (p.kind === "stringer") {
+      if (brand < 0 || front(brand)) brand = ht = i;
+      return;
+    }
+    if (Math.abs(p.pos[0]) <= 0.05 && (brand < 0 || front(brand))) brand = i;
+    if (ht < 0 || front(ht) || (level(ht) && p.pos[0] > parts[ht].pos[0])) ht = i;
+  });
+  return { brand, ht };
+}
+
+/** World-space size of a part (its long side may be turned onto z). */
+export function worldSize(p: PalletPart): Vec3 {
+  return p.rotY ? [p.size[2], p.size[1], p.size[0]] : p.size;
+}
+
+/**
+ * Position of a point on the part's front (+z) face in the part's own frame,
+ * `ox` metres to the right of its centre (world +x) and `oy` above it.
+ */
+export function frontFaceLocal(p: PalletPart, ox: number, oy = 0, lift = 0.0006): Vec3 {
+  const off = worldSize(p)[2] / 2 + lift;
+  return p.rotY ? [-off, oy, ox] : [ox, oy, off];
 }

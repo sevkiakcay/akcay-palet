@@ -4,7 +4,8 @@ import { useMemo } from "react";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 
-export const DIM_COLOR = "#d5471c";
+/** Industrial orange, reserved for dimension and callout lines. */
+export const DIM_COLOR = "#c86432";
 /** Gap between the pallet's edge and its dimension line, metres. */
 export const DIM_OFFSET = 0.08;
 

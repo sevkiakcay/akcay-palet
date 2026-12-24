@@ -439,7 +439,8 @@
       "top": "Alto",
       "front": "Fronte",
       "side": "Lato",
-      "under": "Sotto"
+      "under": "Sotto",
+      "stamp": "Marchio"
     },
     "hint": "Trascina: ruota · Rotella: zoom",
     "canvasLabel": "Vista 3D del pallet",

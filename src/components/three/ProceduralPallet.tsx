@@ -5,24 +5,25 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { WOOD, type PalletDesign, type PartKind } from "@/lib/pallet/model";
-import { palletParts, LAYER_COUNT } from "@/lib/three/pallet-parts";
+import { frontFaceLocal, palletParts, stampTargets, worldSize, LAYER_COUNT } from "@/lib/three/pallet-parts";
+import { pineMaterial, retainPineLibrary, sharedPineLibrary } from "@/lib/three/pine-textures";
+import { brandStampTexture, decalMaterial, htStampTexture, isHeatTreated, redrawMarks, STAMP_FONT } from "@/lib/three/pallet-decals";
+import { galvanizedMaterial, nailHeadGeometry, nailJitter, NAIL_HEAD_HEIGHT } from "@/lib/three/pallet-hardware";
 import { staggered, type StageMotion } from "./motion";
-import { createWoodSet, partTexture, stampTexture } from "./wood";
 
 type Props = {
   design: PalletDesign;
   motion: RefObject<StageMotion>;
-  /** Burn the design's stamp text onto the front-centre block/stringer. */
+  /** Burn the design's brand text onto the front-centre block and, if heat treated, the ISPM-15 mark onto the front-right one. */
   stamp?: boolean;
   /** Tint every part of this kind in the brand orange (component legend), dim the rest slightly. */
   highlight?: PartKind | null;
 };
 
-const HIGHLIGHT = new THREE.Color(0xd5471c);
+/** Industrial orange, for highlights and callouts only. */
+const HIGHLIGHT = new THREE.Color(0xc86432);
 const NO_GLOW = new THREE.Color(0x000000);
 
-const NAIL_RADIUS = 0.0045;
-const NAIL_HEAD = 0.0018;
 const NAIL_DROP = 0.42;
 const TOP_LAYER = LAYER_COUNT - 1;
 
@@ -32,52 +33,59 @@ function hash(n: number) {
 }
 
 /**
- * Parametric wooden pallet built from the Workshop geometry: one bevelled,
- * wood-textured mesh per board/block plus instanced steel nail heads. Every
- * part is its own mesh, so `motion` can scatter, lift (exploded view) and
- * re-assemble it. Geometry, materials and textures are disposed whenever the
- * design changes and on unmount.
+ * Parametric wooden pallet built from the Workshop geometry: one bevelled
+ * mesh per board/block in per-part yellow pine PBR (its own grain, end grain
+ * on the cut ends), the brand and ISPM-15 marks, and instanced galvanised nail
+ * heads. Every part is its own mesh, so `motion` can scatter, lift (exploded
+ * view) and re-assemble it. Geometry and materials are disposed whenever the
+ * design changes and on unmount; the pine maps live in a shared, ref-counted
+ * library.
  */
 export function ProceduralPallet({ design, motion, stamp = true, highlight = null }: Props) {
   const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
   const { parts, nails } = useMemo(() => palletParts(design), [design]);
   const woodHex = WOOD[design.wood].color;
-  const woodSet = useMemo(() => createWoodSet(woodHex), [woodHex]);
-  useEffect(() => () => woodSet.dispose(), [woodSet]);
+  const anisotropy = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
+  const pine = useMemo(() => sharedPineLibrary("medium", anisotropy), [anisotropy]);
+  useEffect(() => retainPineLibrary(pine), [pine]);
 
-  const built = useMemo(
-    () =>
-      parts.map((p) => {
-        const radius = Math.min(0.004, Math.min(...p.size) / 4);
-        const geo = new RoundedBoxGeometry(p.size[0], p.size[1], p.size[2], 2, radius);
-        const tex = partTexture(woodSet.textures[Math.floor(p.seed * 3) % 3], p.size[0], p.seed);
-        const support = p.kind === "block" || p.kind === "stringer";
-        const mat = new THREE.MeshStandardMaterial({
-          map: tex,
-          bumpMap: tex,
-          bumpScale: 1.2,
-          roughness: 0.8,
-          metalness: 0,
-          // Blocks and stringers are cut from heavier stock and read a touch darker.
-          color: support ? 0xe6d6c4 : 0xffffff,
-        });
-        const s = p.seed;
-        const s2 = hash(s * 100);
-        // Where this part floats before assembly: lifted, pushed out, gently tumbled.
-        const scatter = {
-          off: [(s - 0.5) * 1.0, 0.22 + s2 * 0.4 + p.layer * 0.1, (s2 - 0.5) * 0.8] as const,
-          rot: [(s - 0.5) * 0.9, (s2 - 0.5) * 1.4, (hash(s2 * 50) - 0.5) * 0.8] as const,
-        };
-        return { part: p, geo, mat, tex, scatter };
-      }),
-    [parts, woodSet],
-  );
+  const built = useMemo(() => {
+    let boardSlot = 0;
+    let blockSlot = 0;
+    return parts.map((p, i) => {
+      const radius = Math.min(0.0035, Math.min(...p.size) / 5);
+      const geo = new RoundedBoxGeometry(p.size[0], p.size[1], p.size[2], 2, radius);
+      const support = p.kind === "block" || p.kind === "stringer";
+      const isBlock = p.kind === "block";
+      let face: THREE.MeshStandardMaterial;
+      let end: THREE.MeshStandardMaterial;
+      if (isBlock && design.blkMat === "pres") {
+        face = pineMaterial(pine.chip(), { bump: 2 });
+        end = face;
+      } else {
+        const maps = pine.face(woodHex, isBlock ? "block" : "board", isBlock ? blockSlot++ : boardSlot++);
+        // Blocks and stringers are cut from heavier stock and read a touch darker.
+        face = pineMaterial(maps, { tint: support ? 0xeee2d4 : 0xffffff });
+        end = pineMaterial(pine.end(woodHex, i), { bump: 1, tint: support ? 0xe6d8c8 : 0xf4ece2 });
+      }
+      const mats = [...new Set([face, end])];
+      const s = p.seed;
+      const s2 = hash(s * 100);
+      // Where this part floats before assembly: lifted, pushed out, gently tumbled.
+      const scatter = {
+        off: [(s - 0.5) * 1.0, 0.22 + s2 * 0.4 + p.layer * 0.1, (s2 - 0.5) * 0.8] as const,
+        rot: [(s - 0.5) * 0.9, (s2 - 0.5) * 1.4, (hash(s2 * 50) - 0.5) * 0.8] as const,
+      };
+      // RoundedBoxGeometry keeps BoxGeometry's groups: the two cut ends (±x) first, then the long faces.
+      return { part: p, geo, material: [end, end, face, face, face, face], mats, scatter };
+    });
+  }, [parts, pine, woodHex, design.blkMat]);
   useEffect(
     () => () =>
       built.forEach((b) => {
         b.geo.dispose();
-        b.mat.dispose();
-        b.tex.dispose();
+        b.mats.forEach((m) => m.dispose());
       }),
     [built],
   );
@@ -99,26 +107,54 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
     });
   }, [built]);
 
-  // Brand stamp on the front face of the front-centre block (or stringer).
-  const stampIndex = useMemo(() => {
-    if (!stamp || !design.stamp.trim()) return -1;
-    let best = -1;
-    built.forEach((b, i) => {
-      const p = b.part;
-      if (p.kind !== "block" && p.kind !== "stringer") return;
-      if (Math.abs(p.pos[0]) > 0.05) return;
-      if (best < 0 || p.pos[2] > built[best].part.pos[2]) best = i;
-    });
-    return best;
-  }, [built, stamp, design.stamp]);
-  const stampTex = useMemo(() => (stampIndex >= 0 ? stampTexture(design.stamp) : null), [stampIndex, design.stamp]);
-  useEffect(() => () => stampTex?.dispose(), [stampTex]);
-
-  const nailGeo = useMemo(() => new THREE.CylinderGeometry(NAIL_RADIUS, NAIL_RADIUS * 0.92, NAIL_HEAD, 14), []);
-  const nailMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: 0x9a9da1, metalness: 0.75, roughness: 0.32 }),
-    [],
+  // Marks: brand on the front-centre block (or stringer), ISPM-15 on the front-right one.
+  const targets = useMemo(() => stampTargets(parts), [parts]);
+  const brandText = stamp ? design.stamp.trim() : "";
+  const showHt = stamp && isHeatTreated(design.treat) && targets.ht >= 0;
+  const brandMark = useMemo(() => {
+    if (!brandText || targets.brand < 0) return null;
+    const tex = brandStampTexture(brandText, anisotropy);
+    return { tex, mat: decalMaterial(tex) };
+  }, [brandText, targets.brand, anisotropy]);
+  const htMark = useMemo(() => {
+    if (!showHt) return null;
+    const tex = htStampTexture(anisotropy);
+    return { tex, mat: decalMaterial(tex) };
+  }, [showHt, anisotropy]);
+  useEffect(
+    () => () => {
+      brandMark?.tex.dispose();
+      brandMark?.mat.dispose();
+    },
+    [brandMark],
   );
+  useEffect(
+    () => () => {
+      htMark?.tex.dispose();
+      htMark?.mat.dispose();
+    },
+    [htMark],
+  );
+  const rootRef = useRef<THREE.Group>(null);
+  // The marks are drawn in Space Grotesk: repaint once it has loaded.
+  useEffect(() => {
+    if (!(brandMark || htMark) || !document.fonts || document.fonts.check(STAMP_FONT)) return;
+    let live = true;
+    document.fonts
+      .load(STAMP_FONT)
+      .then(() => {
+        if (!live || !rootRef.current) return;
+        redrawMarks(rootRef.current);
+        invalidate();
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [brandMark, htMark, invalidate]);
+
+  const nailGeo = useMemo(() => nailHeadGeometry(), []);
+  const nailMat = useMemo(() => galvanizedMaterial(), []);
   useEffect(
     () => () => {
       nailGeo.dispose();
@@ -126,8 +162,10 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
     },
     [nailGeo, nailMat],
   );
+  const jitter = useMemo(() => nails.map((_, i) => nailJitter(i)), [nails]);
 
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  const htRef = useRef<THREE.Mesh>(null);
   const nailMesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -136,20 +174,23 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
 
   useFrame(() => {
     const m = motion.current;
+    const htMesh = htRef.current;
+    if (htMesh) (htMesh.material as THREE.Material).opacity = m.stamp;
     built.forEach((b, i) => {
       const mesh = meshes.current[i];
       if (!mesh) return;
       const p = b.part;
-      const mat = mesh.material as THREE.MeshStandardMaterial;
       const lit = highlight !== null && p.kind === highlight;
-      mat.emissive.copy(lit ? HIGHLIGHT : NO_GLOW);
-      mat.emissiveIntensity = lit ? 0.55 : 0;
       const dim = highlight !== null && !lit;
-      mat.opacity = dim ? 0.38 : 1;
-      if (mat.transparent !== dim) {
-        mat.transparent = dim;
-        mat.depthWrite = !dim;
-        mat.needsUpdate = true;
+      for (const mat of new Set(mesh.material as THREE.MeshStandardMaterial[])) {
+        mat.emissive.copy(lit ? HIGHLIGHT : NO_GLOW);
+        mat.emissiveIntensity = lit ? 0.55 : 0;
+        mat.opacity = dim ? 0.38 : 1;
+        if (mat.transparent !== dim) {
+          mat.transparent = dim;
+          mat.depthWrite = !dim;
+          mat.needsUpdate = true;
+        }
       }
       const k = m.scatter > 0 ? staggered(m.scatter, p.seed) : 0;
       const out = 1 + m.spread;
@@ -171,28 +212,35 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
     const out = 1 + m.spread;
     nails.forEach((n, i) => {
       const k = staggered(m.nails, i / Math.max(1, nails.length - 1), 0.8);
-      if (k <= 0.001 || m.scatter > 0.001 || m.lay > 0.001) dummy.scale.setScalar(0);
-      else dummy.scale.setScalar(1);
-      dummy.position.set(n.pos[0] * out, n.pos[1] + TOP_LAYER * m.lift + NAIL_HEAD / 2 + (1 - k) * NAIL_DROP, n.pos[2] * out);
+      const j = jitter[i];
+      dummy.scale.setScalar(k <= 0.001 || m.scatter > 0.001 || m.lay > 0.001 ? 0 : 1);
+      dummy.position.set(n.pos[0] * out, n.pos[1] + TOP_LAYER * m.lift - j.sink - NAIL_HEAD_HEIGHT * 0.25 + (1 - k) * NAIL_DROP, n.pos[2] * out);
+      dummy.rotation.set(j.tilt, j.yaw, j.tilt * 0.6);
       dummy.updateMatrix();
       inst.setMatrixAt(i, dummy.matrix);
     });
     inst.instanceMatrix.needsUpdate = true;
   });
 
+  /** Where the marks sit on their parts' front faces, and how big they are. */
+  const placements = useMemo(() => {
+    const place = (i: number, ox: number, wMax: number, aspect: number) => {
+      if (i < 0) return null;
+      const p = built[i].part;
+      const ws = worldSize(p);
+      const w = Math.min(wMax, ws[0] * 0.88, ws[1] * 0.86 * aspect);
+      return { position: frontFaceLocal(p, ox), rotation: [0, -p.rotY, 0] as [number, number, number], args: [w, w / aspect] as [number, number] };
+    };
+    const htPart = targets.ht >= 0 ? built[targets.ht].part : null;
+    // On a stringer the mark sits near the right end, clear of the brand in the middle.
+    const htOffset = htPart?.kind === "stringer" ? worldSize(htPart)[0] / 2 - 0.14 : 0;
+    return { brand: place(targets.brand, 0, 0.17, 1024 / 384), ht: place(targets.ht, htOffset, 0.135, 2) };
+  }, [built, targets]);
+
   return (
-    <group>
+    <group ref={rootRef}>
       {built.map((b, i) => {
         const p = b.part;
-        const isStamp = i === stampIndex && stampTex;
-        // World-facing extents of the part (its long side may be turned onto z).
-        const wx = p.rotY ? p.size[2] : p.size[0];
-        const wz = p.rotY ? p.size[0] : p.size[2];
-        const sw = Math.min(wx * 0.86, 0.17);
-        const sh = Math.min(p.size[1] * 0.62, sw * 0.375);
-        // Front face (+z in world) expressed in the part's own, possibly turned, frame.
-        const off = wz / 2 + 0.0007;
-        const local: [number, number, number] = p.rotY ? [-off, 0, 0] : [0, 0, off];
         return (
           <mesh
             key={p.id}
@@ -200,14 +248,18 @@ export function ProceduralPallet({ design, motion, stamp = true, highlight = nul
               meshes.current[i] = el;
             }}
             geometry={b.geo}
-            material={b.mat}
+            material={b.material}
             castShadow
             receiveShadow
           >
-            {isStamp && (
-              <mesh position={local} rotation={[0, -p.rotY, 0]}>
-                <planeGeometry args={[sw, sh]} />
-                <meshStandardMaterial map={stampTex} transparent depthWrite={false} roughness={0.9} />
+            {brandMark && placements.brand && i === targets.brand && (
+              <mesh position={placements.brand.position} rotation={placements.brand.rotation} material={brandMark.mat} renderOrder={2}>
+                <planeGeometry args={placements.brand.args} />
+              </mesh>
+            )}
+            {htMark && placements.ht && i === targets.ht && (
+              <mesh ref={htRef} position={placements.ht.position} rotation={placements.ht.rotation} material={htMark.mat} renderOrder={2}>
+                <planeGeometry args={placements.ht.args} />
               </mesh>
             )}
           </mesh>

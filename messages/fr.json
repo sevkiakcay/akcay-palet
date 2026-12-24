@@ -439,7 +439,8 @@
       "top": "Dessus",
       "front": "Face",
       "side": "Côté",
-      "under": "Dessous"
+      "under": "Dessous",
+      "stamp": "Marquage"
     },
     "hint": "Glisser : pivoter · Molette : zoomer",
     "canvasLabel": "Vue 3D de la palette",
