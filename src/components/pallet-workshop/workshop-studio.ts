@@ -29,11 +29,18 @@ function concreteTexture() {
       const v = rnd() > 0.5 ? 255 : 0;
       g.addColorStop(0, `rgba(${v},${v},${v},${0.012 + rnd() * 0.02})`);
       g.addColorStop(1, `rgba(${v},${v},${v},0)`);
-      x.save();
-      x.translate(rnd() * n, rnd() * n);
+      const px = rnd() * n;
+      const py = rnd() * n;
       x.fillStyle = g;
-      x.fillRect(-r, -r, r * 2, r * 2);
-      x.restore();
+      // Repeat across the edges so the tiles join without a seam.
+      for (const ox of [-n, 0, n]) {
+        for (const oy of [-n, 0, n]) {
+          x.save();
+          x.translate(px + ox, py + oy);
+          x.fillRect(-r, -r, r * 2, r * 2);
+          x.restore();
+        }
+      }
     }
     for (let i = 0; i < 5000; i++) {
       const v = 30 + rnd() * 40;
@@ -94,7 +101,7 @@ export function createStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene):
   scene.fog = new THREE.Fog(STUDIO_FLOOR, 4.5, 11);
 
   const hemi = new THREE.HemisphereLight(IVORY, STUDIO_FLOOR, 0.22);
-  const key = new THREE.DirectionalLight(0xffe2bd, 2.7);
+  const key = new THREE.DirectionalLight(0xffefd8, 2.9);
   key.position.set(2.3, 3.4, 2.1);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -110,7 +117,10 @@ export function createStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene):
 
   const floorTex = concreteTexture();
   const floorGeo = new THREE.PlaneGeometry(24, 24);
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: floorTex, roughness: 0.94, metalness: 0, envMapIntensity: 0.25 });
+  // Lambert: no specular, so the cool rim light can't turn the graphite into a blue-grey sheen at low angles.
+  const floorMat = new THREE.MeshLambertMaterial({ map: floorTex, envMapIntensity: 0.25 });
+  // Lifted so the lit floor reads as graphite on screen after tone mapping, not as pure black.
+  floorMat.color.setScalar(2.4);
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;

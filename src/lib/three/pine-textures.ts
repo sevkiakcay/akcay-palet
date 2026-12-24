@@ -88,8 +88,8 @@ type Tones = { early: [number, number, number]; late: [number, number, number] }
 function tones(hex: number, shift: number): Tones {
   const base = new THREE.Color(hex);
   // Under ACES the raw pine tone reads orange; pull saturation in a little and lift earlywood towards straw.
-  const early = base.clone().offsetHSL(0.006, -0.15, 0.06 + shift);
-  const late = base.clone().offsetHSL(-0.01, 0.0, -0.13 + shift);
+  const early = base.clone().offsetHSL(0.012, -0.14, 0.1 + shift);
+  const late = base.clone().offsetHSL(0, 0.0, -0.13 + shift);
   const rgb = (c: THREE.Color): [number, number, number] => [c.r * 255, c.g * 255, c.b * 255];
   return { early: rgb(early), late: rgb(late) };
 }

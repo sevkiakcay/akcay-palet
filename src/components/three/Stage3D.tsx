@@ -54,9 +54,9 @@ export default function Stage3D({ children, label, onContextLost, onReady, camer
         camera={{ fov: camera?.fov ?? 32, near: 0.05, far: 40, position: camera?.position ?? [2.4, 1.5, 2.8] }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
-          // Neutral keeps the timber's real colour; ACES pushes pine towards orange.
-          gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1;
+          // Same tone mapping as the workshop studio, so the pine has one colour across the site.
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 0.92;
           gl.domElement.addEventListener(
             "webglcontextlost",
             (e) => {

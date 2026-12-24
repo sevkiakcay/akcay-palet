@@ -8,13 +8,14 @@ export const NAIL_HEAD_HEIGHT = 0.0011;
 export function nailHeadGeometry() {
   const r = NAIL_HEAD_RADIUS;
   const h = NAIL_HEAD_HEIGHT;
+  // From the rim up to the centre: LatheGeometry faces outwards only for a profile that runs bottom to top.
   const profile = [
-    new THREE.Vector2(0, h),
-    new THREE.Vector2(r * 0.35, h * 0.97),
-    new THREE.Vector2(r * 0.65, h * 0.85),
-    new THREE.Vector2(r * 0.88, h * 0.55),
-    new THREE.Vector2(r, h * 0.2),
     new THREE.Vector2(r, 0),
+    new THREE.Vector2(r, h * 0.2),
+    new THREE.Vector2(r * 0.88, h * 0.55),
+    new THREE.Vector2(r * 0.65, h * 0.85),
+    new THREE.Vector2(r * 0.35, h * 0.97),
+    new THREE.Vector2(0, h),
   ];
   return new THREE.LatheGeometry(profile, 20);
 }

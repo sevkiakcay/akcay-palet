@@ -36,6 +36,8 @@ type Props = {
   focus?: CalloutFocus;
 };
 
+type CameraPose = { pos: THREE.Vector3; target: THREE.Vector3 };
+
 type SceneState = {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
@@ -52,6 +54,8 @@ type SceneState = {
   callouts: Callouts | null;
   assembly: gsap.core.Timeline | null;
   camTween: gsap.core.Tween | null;
+  /** Where the running camera move ends, or null once it has arrived or been interrupted by a drag. */
+  camGoal: CameraPose | null;
   calloutTween: gsap.core.Tween | null;
   /** Keep rendering every frame until this time (ms): tweens are running. */
   busyUntil: number;
@@ -100,7 +104,7 @@ function assemble(s: SceneState, p: BuiltPallet) {
       .to(mesh.position, { y: rest.y, duration: 0.12, ease: "sine.inOut" }, at + 0.5);
     if (!s.reducedMotion) {
       const [wx, , wz] = part.rotY ? [part.size[2], 0, part.size[0]] : part.size;
-      tl.call(() => s.dust.emit(rest.x, rest.y - part.size[1] / 2, rest.z, wx * 0.9, wz * 0.9, part.layer === 0 ? 22 : 14), [], at + 0.4);
+      tl.call(() => s.dust.emit(rest.x, rest.y - part.size[1] / 2, rest.z, wx, wz, part.layer === 0 ? 22 : 14), [], at + 0.4);
     }
   });
   const n = p.layout.nails.length;
@@ -128,13 +132,17 @@ function assemble(s: SceneState, p: BuiltPallet) {
   return tl;
 }
 
-/** Same parts, new sizes: each part glides from its old box to the new one. */
+/** Same parts, new sizes: each part glides from where it is now, also mid-animation, to its new box. */
 function settle(s: SceneState, prev: BuiltPallet, next: BuiltPallet) {
   const tl = gsap.timeline({ defaults: { ease: EASE, duration: 0.45 } });
   next.parts.forEach(({ part, mesh, rest }, i) => {
-    const old = prev.parts[i].part;
-    mesh.position.set(...old.pos);
-    mesh.scale.set(old.size[0] / part.size[0], old.size[1] / part.size[1], old.size[2] / part.size[2]);
+    const { part: old, mesh: from } = prev.parts[i];
+    mesh.position.copy(from.position);
+    mesh.scale.set(
+      (old.size[0] * from.scale.x) / part.size[0],
+      (old.size[1] * from.scale.y) / part.size[1],
+      (old.size[2] * from.scale.z) / part.size[2],
+    );
     tl.to(mesh.position, { x: rest.x, y: rest.y, z: rest.z }, 0).to(mesh.scale, { x: 1, y: 1, z: 1 }, 0);
   });
   if (next.nails) {
@@ -162,7 +170,7 @@ function rebuild(s: SceneState, d: PalletDesign, animate: boolean) {
   s.dirty = true;
 }
 
-function cameraPose(s: SceneState, d: PalletDesign, kind: CameraKind) {
+function cameraPose(s: SceneState, d: PalletDesign, kind: CameraKind): CameraPose {
   const size = s.pallet ? s.pallet.layout.size : { L: d.L / 1000, W: d.W / 1000, H: 0.15 };
   const span = Math.max(size.L, size.W);
   const H = size.H;
@@ -173,20 +181,39 @@ function cameraPose(s: SceneState, d: PalletDesign, kind: CameraKind) {
     // Close-up on the ISPM-15 mark, slightly from the right and above so the bevel catches the key light.
     target.copy(anchor);
     pos = anchor.clone().add(new THREE.Vector3(0.1, 0.05, 0.4));
-  } else if (kind === "top") pos = new THREE.Vector3(0.0001, span * 2.4, 0.0001);
+  } else if (kind === "top") pos = new THREE.Vector3(0, span * 2.1, 0.0001);
   else if (kind === "front") pos = new THREE.Vector3(0, H / 2 + 0.05, span * 2.3);
   else if (kind === "side") pos = new THREE.Vector3(span * 2.3, H / 2 + 0.05, 0);
   else if (kind === "under") pos = new THREE.Vector3(span * 1.2, -span * 1.1, span * 1.3);
-  else pos = new THREE.Vector3(span * 1.35, span * 1.0, span * 1.55);
+  else pos = new THREE.Vector3(span * 1.08, span * 0.84, span * 1.26);
   // Narrow (portrait) stages need the camera further back so the pallet isn't cropped left and right.
   const fit = s.camera.aspect < 1.25 ? 1.25 / s.camera.aspect : 1;
   pos.sub(target).multiplyScalar(fit).add(target);
   return { pos, target };
 }
 
+const spanOf = (p: BuiltPallet) => Math.max(p.layout.size.L, p.layout.size.W);
+
+/** Keeps the pallet the same size on screen after a size change, from whatever angle the visitor is looking. */
+function followSize(s: SceneState, before: number) {
+  if (!s.pallet) return;
+  const k = spanOf(s.pallet) / before;
+  if (Math.abs(k - 1) < 1e-4) return;
+  const { pos, target } = s.camGoal ?? { pos: s.camera.position, target: s.controls.target };
+  const to = target.clone().setY(s.pallet.layout.size.H / 2);
+  const dir = pos.clone().sub(target);
+  const dist = THREE.MathUtils.clamp(dir.length() * k, s.controls.minDistance, s.controls.maxDistance);
+  glideCamera(s, { pos: dir.setLength(dist).add(to), target: to }, true);
+}
+
 function moveCamera(s: SceneState, d: PalletDesign, kind: CameraKind, smooth: boolean) {
+  glideCamera(s, cameraPose(s, d, kind), smooth);
+}
+
+function glideCamera(s: SceneState, goal: CameraPose, smooth: boolean) {
+  const { pos, target } = goal;
   s.camTween?.kill();
-  const { pos, target } = cameraPose(s, d, kind);
+  s.camGoal = null;
   if (!smooth || s.reducedMotion) {
     s.camera.position.copy(pos);
     s.controls.target.copy(target);
@@ -205,7 +232,11 @@ function moveCamera(s: SceneState, d: PalletDesign, kind: CameraKind, smooth: bo
       s.controls.target.lerpVectors(from.t, target, k.v);
       s.controls.update();
     },
+    onComplete: () => {
+      s.camGoal = null;
+    },
   });
+  s.camGoal = goal;
   busy(s, 1.1);
 }
 
@@ -269,6 +300,7 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
       callouts: null,
       assembly: null,
       camTween: null,
+      camGoal: null,
       calloutTween: null,
       busyUntil: 0,
       dirty: true,
@@ -277,8 +309,16 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
     };
     stateRef.current = s;
     // A drag takes over from any camera move in flight.
-    const onStart = () => s.camTween?.kill();
+    const onStart = () => {
+      s.camTween?.kill();
+      s.camGoal = null;
+    };
     controls.addEventListener("start", onStart);
+    // Wheel and pinch zoom are applied inside the event, so the next update() in the loop reports no movement.
+    const onChange = () => {
+      s.dirty = true;
+    };
+    controls.addEventListener("change", onChange);
 
     const resize = () => {
       const r = wrap.getBoundingClientRect();
@@ -331,6 +371,7 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.removeEventListener("start", onStart);
+      controls.removeEventListener("change", onChange);
       controls.dispose();
       s.assembly?.kill();
       s.camTween?.kill();
@@ -351,9 +392,11 @@ export function PalletScene({ design, camera, cameraNonce, active, label, onUnav
   useEffect(() => {
     const s = stateRef.current;
     if (!s || s.built === design) return;
+    const before = s.pallet ? spanOf(s.pallet) : 0;
     rebuild(s, design, true);
     // Keep the close-up on the mark when the pallet changes size; leave it if the mark goes away.
     if (cameraRef.current === "stamp") moveCamera(s, design, s.pallet?.htAnchor ? "stamp" : "iso", true);
+    else if (before) followSize(s, before);
   }, [design]);
 
   useEffect(() => {
