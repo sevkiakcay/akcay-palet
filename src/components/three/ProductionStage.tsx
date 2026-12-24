@@ -48,11 +48,27 @@ const STATIONS: { pos: THREE.Vector3; target: THREE.Vector3 }[] = [
   { pos: new THREE.Vector3(4.3, 2.05, 4.1), target: new THREE.Vector3(1.55, 0.42, -0.15) },
 ];
 
+/**
+ * Slow drift while a station is held: the camera pushes in a few percent and
+ * swings a couple of degrees round the target as the reader scrolls through
+ * the chapter, so the shot never freezes. Driven by scroll position only, so
+ * it adds no animation of its own on top of ScrollTrigger and Lenis.
+ */
+function drifted(out: THREE.Vector3, s: { pos: THREE.Vector3; target: THREE.Vector3 }, hold: number) {
+  out.copy(s.pos).sub(s.target);
+  out.applyAxisAngle(UP, (hold - 0.5) * 0.06);
+  out.multiplyScalar(1 - 0.045 * hold);
+  return out.add(s.target);
+}
+const UP = new THREE.Vector3(0, 1, 0);
+
 function Director({ progress, invalidateRef, setPose }: { progress: RefObject<StoryProgress>; invalidateRef: Props["invalidateRef"]; setPose: (p: Partial<StageMotion>) => void }) {
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   const pos = useMemo(() => new THREE.Vector3(), []);
   const target = useMemo(() => new THREE.Vector3(), []);
+  const from = useMemo(() => new THREE.Vector3(), []);
+  const to = useMemo(() => new THREE.Vector3(), []);
 
   useEffect(() => {
     invalidateRef.current = invalidate;
@@ -68,7 +84,8 @@ function Director({ progress, invalidateRef, setPose }: { progress: RefObject<St
     const f = smooth((t - i - 0.55) / 0.45);
     const a = STATIONS[i];
     const b = STATIONS[Math.min(STATIONS.length - 1, i + 1)];
-    pos.lerpVectors(a.pos, b.pos, f);
+    // Leave station a from where its drift ended; arrive at b where its drift starts.
+    pos.lerpVectors(drifted(from, a, clamp01((t - i) / 0.55)), drifted(to, b, 0), f);
     target.lerpVectors(a.target, b.target, f);
     // Narrow stages (phones) need the camera further back.
     const back = Math.max(1, 1.25 / aspect);
@@ -77,7 +94,8 @@ function Director({ progress, invalidateRef, setPose }: { progress: RefObject<St
 
     // Pallet state: piles while cutting, then up, together and nailed during assembly.
     const asm = phase(t, 3.05, 3.85);
-    setPose({ lay: 1 - asm, lift: Math.sin(Math.PI * asm) * 0.22, nails: phase(t, 3.7, 4.05) });
+    // The ISPM-15 mark is burnt in as the pallet leaves the kiln, not before.
+    setPose({ lay: 1 - asm, lift: Math.sin(Math.PI * asm) * 0.22, nails: phase(t, 3.7, 4.05), stamp: phase(t, 4.75, 5.05) });
   });
   return null;
 }
@@ -473,7 +491,7 @@ function Ambient({ progress, enabled }: { progress: RefObject<StoryProgress>; en
 }
 
 export default function ProductionStage({ progress, invalidateRef, ambient, label, onReady, onContextLost }: Props) {
-  const motion = useRef(createMotion({ lay: 1, nails: 0 }));
+  const motion = useRef(createMotion({ lay: 1, nails: 0, stamp: 0 }));
   const setPose = useCallback((p: Partial<StageMotion>) => Object.assign(motion.current, p), []);
   return (
     <Stage3D label={label} onReady={onReady} onContextLost={onContextLost} camera={{ fov: 32, position: [1.75, 1.2, 2.6] }}>

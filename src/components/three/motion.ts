@@ -17,10 +17,12 @@ export type StageMotion = {
   light: number;
   /** 0 = assembled, 1 = parts lying in tidy piles by kind, as they leave the saw. */
   lay: number;
+  /** Opacity of the ISPM-15 mark, 0..1 (the production story burns it in after the kiln). */
+  stamp: number;
 };
 
 export function createMotion(init: Partial<StageMotion> = {}): StageMotion {
-  return { scatter: 0, lift: 0, spread: 0, nails: 1, light: 1, lay: 0, ...init };
+  return { scatter: 0, lift: 0, spread: 0, nails: 1, light: 1, lay: 0, stamp: 1, ...init };
 }
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

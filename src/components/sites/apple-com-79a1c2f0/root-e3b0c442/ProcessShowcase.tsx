@@ -96,8 +96,9 @@ export function ProcessShowcase() {
         trigger: list,
         start: "top 62%",
         end: "bottom 62%",
-        // scrub 1: the camera trails the scroll by a second, which reads as a dolly move rather than a jump.
-        scrub: reducedMotion ? false : 1,
+        // Lenis already eases the scroll; a short scrub only rounds off the steps (touch scroll is not
+        // smoothed by Lenis). scrub 1 on top of Lenis smoothed twice and the camera lagged ~2 s behind.
+        scrub: reducedMotion ? false : 0.35,
         onUpdate: (self) => {
           const story = self.progress * CHAPTERS;
           const chapter = Math.min(CHAPTERS - 1, Math.floor(story));

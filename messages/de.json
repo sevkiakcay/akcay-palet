@@ -439,7 +439,8 @@
       "top": "Oben",
       "front": "Vorne",
       "side": "Seite",
-      "under": "Unten"
+      "under": "Unten",
+      "stamp": "Stempel"
     },
     "hint": "Ziehen: drehen · Mausrad: zoomen",
     "canvasLabel": "3D-Ansicht der Palette",

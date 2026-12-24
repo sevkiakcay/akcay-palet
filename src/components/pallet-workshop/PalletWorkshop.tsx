@@ -24,13 +24,16 @@ import {
 } from "@/lib/pallet/model";
 import { designTitle, drawingLabels } from "@/lib/pallet/quote";
 import { parseWorkshopStart, type WorkshopStart } from "@/lib/pallet/configurator";
+import { isHeatTreated } from "@/lib/three/pallet-decals";
 import type { CameraKind, PalletSceneHandle } from "./PalletScene";
+import type { CalloutFocus } from "./callouts";
 import { QuoteDialog } from "./QuoteDialog";
 import { TopBoardEditor } from "./TopBoardEditor";
 
 const PalletScene = dynamic(() => import("./PalletScene").then((m) => m.PalletScene), { ssr: false });
 
-const CAMERAS: CameraKind[] = ["iso", "top", "front", "side", "under"];
+/** Camera presets; "stamp" (close-up on the ISPM-15 mark) only for heat-treated designs. */
+const CAMERAS: CameraKind[] = ["iso", "top", "front", "side", "under", "stamp"];
 
 const inputBox =
   "flex items-center overflow-hidden rounded-md border border-border bg-background focus-within:border-primary";
@@ -107,6 +110,9 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
   const [blockedMsg, setBlockedMsg] = useState(false);
   // Index of the top board focused in the editor, mirrored in the 3D view (-1 = none).
   const [highlightTop, setHighlightTop] = useState(-1);
+  // Spec field under the pointer / being edited: the 3D view draws its callout lines.
+  const [hoverField, setHoverField] = useState<CalloutFocus>(null);
+  const [focusField, setFocusField] = useState<CalloutFocus>(null);
   // Raw text of number inputs while typing, so a half-typed "12" doesn't get clamped to the minimum.
   const [drafts, setDrafts] = useState<Partial<Record<NumericKey, string>>>({});
   const sceneRef = useRef<PalletSceneHandle | null>(null);
@@ -171,7 +177,7 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
       return next;
     });
     setPreset("custom");
-    if (k === "type") snapCamera("iso");
+    if (k === "type" || (k === "treat" && camera === "stamp" && !isHeatTreated(String(v)))) snapCamera("iso");
   }
 
   function toggleTopCustom(on: boolean) {
@@ -262,7 +268,7 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
 
         <div className="grid gap-3.5 xl:h-[calc(100vh-150px)] xl:min-h-[600px] lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)_330px]">
           {/* Stage */}
-          <div className="relative order-first h-[52vh] min-h-[320px] overflow-hidden rounded-xl border border-border bg-[#f0ede8] lg:order-none lg:col-start-2 lg:row-start-1 lg:h-[62vh] xl:h-auto">
+          <div className="relative order-first h-[52vh] min-h-[320px] overflow-hidden rounded-xl border border-border bg-[#161616] lg:order-none lg:col-start-2 lg:row-start-1 lg:h-[62vh] xl:h-auto">
             {!no3d && (
               <PalletScene
                 design={design}
@@ -270,6 +276,7 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
                 cameraNonce={cameraNonce}
                 active={mode === "3d"}
                 highlightTop={highlightTop}
+                focus={hoverField ?? focusField}
                 label={t("canvasLabel")}
                 onUnavailable={() => setNo3d(true)}
                 handleRef={sceneRef}
@@ -295,7 +302,7 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
               )}
               {!showDrawing && (
                 <div role="group" aria-label={t("camLabel")} className="pointer-events-auto flex flex-wrap overflow-hidden rounded-md border border-border bg-background">
-                  {CAMERAS.map((k) => (
+                  {CAMERAS.filter((k) => k !== "stamp" || isHeatTreated(design.treat)).map((k) => (
                     <button key={k} type="button" aria-pressed={camera === k} onClick={() => snapCamera(k)} className={segBtn}>
                       {t(`cams.${k}`)}
                     </button>
@@ -403,8 +410,16 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
                         </div>
                       );
                     }
+                    const numeric = isNumberField(f) ? f.k : null;
                     return (
-                      <div key={f.k} className={wide ? "grid gap-1.5" : "grid grid-cols-[1fr_112px] items-center gap-2"}>
+                      <div
+                        key={f.k}
+                        className={wide ? "grid gap-1.5" : "grid grid-cols-[1fr_112px] items-center gap-2"}
+                        onPointerEnter={numeric ? () => setHoverField(numeric) : undefined}
+                        onPointerLeave={numeric ? () => setHoverField(null) : undefined}
+                        onFocus={numeric ? () => setFocusField(numeric) : undefined}
+                        onBlur={numeric ? () => setFocusField(null) : undefined}
+                      >
                         <label htmlFor={id} className="text-[13px]">
                           {t(`fields.${f.k}`)}
                         </label>
