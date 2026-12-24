@@ -7,8 +7,12 @@ import type { FilmScrubber } from "@/lib/three/film-scrubber";
 import type { ScrollFilmAsset } from "@/lib/three/media-manifest";
 import { cn } from "@/lib/utils";
 
-/** From lg up the shot opens closer in, with the craftsman beside the copy. Must match the poster's lg classes below. */
-const OPENING_WIDE = { scale: 1.16, origin: [0.78, 0] as [number, number] };
+/**
+ * From lg up the shot opens closer in, which moves the craftsman (left of centre in the picture) beside the copy.
+ * RTL has the copy on the other side and needs almost no zoom. Must match the poster's lg classes below.
+ */
+const OPENING_WIDE = { scale: 1.5, origin: [0, 0.1] as [number, number] };
+const OPENING_WIDE_RTL = { scale: 1.08, origin: [0, 0.1] as [number, number] };
 const OPENING_BAND = { scale: 1, origin: [0.5, 0.5] as [number, number] };
 const WIDE = "(min-width: 1024px)";
 
@@ -19,7 +23,7 @@ type Props = {
   controlRef: RefObject<ScrollFilmControl | null>;
   /** The film can't run here (reduced motion, Save-Data, no GPU): only the first frame is shown. */
   onUnavailable: () => void;
-  className?: string;
+  rtl?: boolean;
 };
 
 /**
@@ -27,7 +31,7 @@ type Props = {
  * normal responsive image (the LCP element); three.js and the frames load once
  * the page is idle and the canvas takes over on the same picture.
  */
-export function ScrollFilm({ film, controlRef, onUnavailable, className }: Props) {
+export function ScrollFilm({ film, controlRef, onUnavailable, rtl = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
   const { base, widths, width, height } = film.poster;
@@ -66,7 +70,7 @@ export function ScrollFilm({ film, controlRef, onUnavailable, className }: Props
         scrubber = new FilmScrubber(canvas, {
           dir: set.dir,
           count: set.count,
-          opening: wide.matches ? OPENING_WIDE : OPENING_BAND,
+          opening: !wide.matches ? OPENING_BAND : rtl ? OPENING_WIDE_RTL : OPENING_WIDE,
           // Phones follow the finger closely; wheels and trackpads get a longer glide.
           response: window.matchMedia("(pointer: coarse)").matches ? 16 : 9,
           dust: wide.matches ? 70 : 24,
@@ -104,10 +108,10 @@ export function ScrollFilm({ film, controlRef, onUnavailable, className }: Props
       scrubber?.dispose();
       controlRef.current = null;
     };
-  }, [film, controlRef, onUnavailable]);
+  }, [film, controlRef, onUnavailable, rtl]);
 
   return (
-    <div aria-hidden className={cn("absolute inset-0 overflow-hidden", className)}>
+    <div aria-hidden className="absolute inset-0 overflow-hidden">
       <picture>
         <source type="image/avif" srcSet={srcSet("avif")} sizes="100vw" />
         <source type="image/webp" srcSet={srcSet("webp")} sizes="100vw" />
@@ -117,7 +121,10 @@ export function ScrollFilm({ film, controlRef, onUnavailable, className }: Props
           width={width}
           height={height}
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover select-none lg:origin-[78%_0%] lg:scale-[1.16]"
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover select-none lg:origin-[0%_10%]",
+            rtl ? "lg:scale-[1.08]" : "lg:scale-[1.5]",
+          )}
         />
       </picture>
       <canvas ref={canvasRef} className={cn("absolute inset-0 h-full w-full transition-opacity duration-300", live ? "opacity-100" : "opacity-0")} />

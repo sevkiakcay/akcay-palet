@@ -100,15 +100,16 @@ export function Hero() {
       const HEADER = 48;
       const grow = () => Math.min(2.2, Math.max(1.15, (window.innerHeight * 0.68) / stage.offsetHeight));
       const rise = () => (HEADER + window.innerHeight) / 2 - (stage.offsetTop + stage.offsetHeight / 2) + Math.max(0, pin.offsetHeight - window.innerHeight);
-      const pan = () => -0.45 * (grow() - 1) * stage.offsetWidth;
+      // The band is wider than the screen once grown: first centre the nail gun, at the end the gun and the stamp together.
+      const pan = (focus: number) => () => (0.5 - focus) * grow() * stage.offsetWidth;
       const tl = gsap
         .timeline({ defaults: { ease: "none" }, scrollTrigger: { ...range, scrub: 0.2 } })
         .to(content, { y: 40, opacity: 0, duration: 0.2 }, 0.04)
         .set(content, { pointerEvents: "none" }, 0.24)
         .to([scrim, "[data-hero-glow]"], { opacity: 0, duration: 0.3 }, 0.06)
-        .to(stage, { scale: grow, y: rise, duration: 0.36, ease: "power1.inOut" }, 0.08)
+        .to(stage, { scale: grow, y: rise, x: pan(0.42), duration: 0.36, ease: "power1.inOut" }, 0.08)
         .to("[data-hero-fade]", { opacity: 1, duration: 0.3 }, 0.1)
-        .to(stage, { x: pan, duration: 0.5, ease: "sine.inOut" }, 0.44)
+        .to(stage, { x: pan(0.56), duration: 0.5, ease: "sine.inOut" }, 0.44)
         .to({}, { duration: 0.06 }, 0.94);
       if (badgeRef.current) tl.to(badgeRef.current, { y: () => rise() + ((grow() - 1) * stage.offsetHeight) / 2, duration: 0.36, ease: "power1.inOut" }, 0.08);
     });
@@ -140,8 +141,8 @@ export function Hero() {
           className="relative mt-[100px] h-[min(56.25vw,31svh)] shrink-0 md:max-lg:h-[min(56.25vw,44svh)] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
         >
           {film && (
-            // The craftsman works left of centre: mirrored on wide screens he stands beside the copy. RTL has the copy on the other side.
-            <ScrollFilm film={film} controlRef={filmRef} onUnavailable={showStill} className="lg:-scale-x-100 rtl:lg:scale-x-100" />
+            // Never mirror it: the stamp on the block has to stay readable.
+            <ScrollFilm film={film} controlRef={filmRef} onUnavailable={showStill} rtl={rtl} />
           )}
           {/* Fades the band into the page below it on phones. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-1/3 bg-linear-to-t from-graphite from-2% to-transparent lg:hidden" />
@@ -156,7 +157,7 @@ export function Hero() {
         <div
           ref={scrimRef}
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-graphite via-graphite/55 via-45% to-transparent to-75% lg:bg-linear-to-r lg:via-graphite/60 lg:via-38% lg:to-62% rtl:lg:bg-linear-to-l"
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-graphite via-graphite/55 via-45% to-transparent to-75% lg:bg-linear-to-r lg:via-graphite/75 lg:via-42% lg:to-70% rtl:lg:bg-linear-to-l"
         />
         {/* Cinematic bars on wide screens only: on phones the section's height follows the copy, so a bar pinned
           to its bottom edge would move whenever a web font changes how the copy wraps. */}
@@ -224,8 +225,8 @@ export function Hero() {
           </p>
         )}
       </div>
-      {/* Scroll distance of the film: about 15 px per frame on both layouts. */}
-      {!still && <div aria-hidden className="hidden h-[100svh] motion-safe:block lg:h-[150svh]" />}
+      {/* Scroll distance of the film: about 15 px per frame on wide screens, 8 px on phones. */}
+      {!still && <div aria-hidden className="hidden h-[130svh] motion-safe:block lg:h-[190svh]" />}
     </section>
   );
 }

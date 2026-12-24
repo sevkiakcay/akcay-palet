@@ -94,22 +94,22 @@ node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio
 
 ## Hero scroll film (in use)
 
-`public/cinematic/hero-scroll/`: numbered WebP frames, drawn by three.js (`src/lib/three/film-scrubber.ts`)
+`public/cinematic/hero-daylight/`: numbered WebP frames, drawn by three.js (`src/lib/three/film-scrubber.ts`)
 and tied to the scroll in `Hero.tsx`.
 
 | Set | Used on | Frames | Total |
 |---|---|---|---|
-| `1920/` | ≥ 1024 px | 85 | 5.0 MB |
-| `1280/` | phones, portrait tablets | 85 | 3.0 MB |
-| `poster-*` | everyone, LCP image | first frame | 16–75 KB (AVIF) |
+| `1920/` | ≥ 1024 px | 112 | 6.7 MB |
+| `1280/` | phones, portrait tablets | 112 | 3.9 MB |
+| `poster-*` | everyone, LCP image | first frame | 12–59 KB |
 
-- Source: an AI-generated 3.9 s clip, so `source: "concept"` (label "Temsili görsel").
-- The EPAL/IPPC-style stamps on three blocks and the invented brand on the nail gun were painted out frame by frame.
-- In the source clip the nail gun slid off the top board during the second nailing. Frames `028`–`038` were
-  rebuilt from the clip's own frames so the tip stays on that board.
-- Still passages are thinned out and moving ones keep every frame, so each bit of scroll shows a change.
+- Source: a 10 s AI-generated clip (Higgsfield), so `source: "concept"` (label "Temsili görsel").
+- The heat-treatment stamp **TR-45-1750 HT** is Akçay Palet's own number, confirmed by the owner. Keep the permit on file.
+  Because of it the film must not be mirrored.
+- 112 of 241 frames, spread by how much the picture moves.
 - Frames load after the page is idle, coarse to fine; about a dozen stay decoded around the playhead.
 - To replace it with facility footage: export numbered frames from `000.webp`, update `count` and set `source: "facility"`.
+- The previous film (dark workshop, 85 frames) is kept unused in `public/cinematic/hero-scroll/`.
 
 ## Retired files (kept, not used)
 

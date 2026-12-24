@@ -75,17 +75,18 @@ export const MEDIA = {
   /**
    * Hero film, scrubbed by the scroll in three.js (`ScrollFilm`). Numbered WebP
    * frames `${dir}/000.webp`…; the first set whose `minWidth` matches is used.
-   * Made from an AI-generated clip, hence `concept`: the EPAL/IPPC-style stamps
-   * on the blocks and the invented brand on the nail gun were painted out frame
-   * by frame. The earlier hero-720/1080.mp4 and hero-poster.webp in
+   * Made from an AI-generated clip, hence `concept`. The heat-treatment stamp
+   * TR-45-1750 HT on the block is Akçay Palet's own number (confirmed by the
+   * owner), so the film must never be mirrored. The previous film stays in
+   * public/cinematic/hero-scroll/, unused. The earlier hero-720/1080.mp4 and hero-poster.webp in
    * public/cinematic/hero/ are retired because they show such marks.
    */
   heroFilm: {
     sets: [
-      { minWidth: 1024, dir: "/cinematic/hero-scroll/1920", count: 85 },
-      { minWidth: 0, dir: "/cinematic/hero-scroll/1280", count: 85 },
+      { minWidth: 1024, dir: "/cinematic/hero-daylight/1920", count: 112 },
+      { minWidth: 0, dir: "/cinematic/hero-daylight/1280", count: 112 },
     ],
-    poster: { base: "/cinematic/hero-scroll/poster", widths: [640, 960, 1400, 1920], width: 1920, height: 1080 },
+    poster: { base: "/cinematic/hero-daylight/poster", widths: [640, 960, 1400, 1920], width: 1920, height: 1080 },
     source: "concept",
   } as ScrollFilmAsset | null,
 
