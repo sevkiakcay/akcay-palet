@@ -36,7 +36,8 @@ export class Sawdust {
     }
     this.sprite = new THREE.CanvasTexture(c);
     const mat = new THREE.PointsMaterial({
-      size: 0.011,
+      // About 4 px (CSS) at the default camera distance; smaller grains vanish between pixels.
+      size: 0.026,
       map: this.sprite,
       vertexColors: true,
       transparent: true,
@@ -53,15 +54,19 @@ export class Sawdust {
     return this.seed / 2147483647;
   }
 
-  /** Puff of `count` grains around (x, y, z), spread over a footprint of sx × sz metres. */
+  /** Puff of `count` grains around (x, y, z), pushed out along the edges of a footprint of sx × sz metres (under the part it would stay hidden). */
   emit(x: number, y: number, z: number, sx: number, sz: number, count = 16) {
     for (let k = 0; k < count; k++) {
       const i = this.next;
       this.next = (this.next + 1) % POOL;
-      const ox = (this.rnd() - 0.5) * sx;
-      const oz = (this.rnd() - 0.5) * sz;
+      const along = this.rnd() - 0.5;
+      const side = this.rnd() < 0.5 ? -0.5 : 0.5;
+      const onLongX = this.rnd() < sx / (sx + sz);
+      const ox = (onLongX ? along : side) * sx;
+      const oz = (onLongX ? side : along) * sz;
       this.pos.set([x + ox, y + this.rnd() * 0.004, z + oz], i * 3);
-      const a = Math.atan2(oz || this.rnd() - 0.5, ox || this.rnd() - 0.5);
+      // Away from that edge, with some spread.
+      const a = Math.atan2(onLongX ? side : 0, onLongX ? 0 : side) + (this.rnd() - 0.5) * 1.6;
       const sp = 0.12 + this.rnd() * 0.3;
       this.vel.set([Math.cos(a) * sp, 0.12 + this.rnd() * 0.32, Math.sin(a) * sp], i * 3);
       const tone = 0.86 + this.rnd() * 0.14;

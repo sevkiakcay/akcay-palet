@@ -602,6 +602,10 @@
     "construction": "Construction",
     "wood": "Wood",
     "components": "Components",
-    "componentsHint": "Tap a component to mark it in the 3D view."
+    "componentsHint": "Tap a component to mark it in the 3D view.",
+    "studio": "Studio",
+    "rotate": "Auto-rotate",
+    "assembly": "Assembly",
+    "join": "Reassemble"
   }
 }

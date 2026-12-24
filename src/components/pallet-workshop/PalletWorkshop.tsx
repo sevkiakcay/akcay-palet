@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CONTACT } from "@/lib/contact";
 import {
   BASE,
+  EURO,
   BLOCKING_WARNINGS,
   PRESETS,
   SCHEMA,
@@ -99,7 +100,7 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
     return (n: number, digits = 0) => byDigits[Math.min(4, Math.max(0, digits))].format(n);
   }, [locale]);
 
-  const [design, setDesign] = useState<PalletDesign>(() => start?.design ?? BASE);
+  const [design, setDesign] = useState<PalletDesign>(() => start?.design ?? EURO);
   const [preset, setPreset] = useState<StartPreset>(startPreset ?? "eu");
   const [mode, setMode] = useState<"3d" | "draw">("3d");
   const [camera, setCamera] = useState<CameraKind>("iso");
@@ -174,6 +175,8 @@ function Workshop({ start }: { start: WorkshopStart | null }) {
       const next = { ...d, [k]: v };
       // Keep the per-board layout board-count/span-correct when the deck changes shape.
       if (next.topCustom && (k === "topN" || k === "type" || k === "L" || k === "W")) next.tops = syncTops(next);
+      // The centre runner follows the others once their width is set by hand.
+      if (k === "botW" || k === "blkZ") next.midW = 0;
       return next;
     });
     setPreset("custom");

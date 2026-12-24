@@ -36,6 +36,8 @@ export type PalletDesign = {
   botN: number;
   botW: number;
   botT: number;
+  /** Block pallets: width of the centre bottom board and depth of the centre row of blocks, mm. 0 = same as the outer ones. */
+  midW: number;
   wood: WoodKey;
   treat: TreatKey;
   paint: PaintKey;
@@ -89,15 +91,27 @@ export const BASE: PalletDesign = {
   botN: 3,
   botW: 120,
   botT: 22,
+  midW: 0,
   wood: "cam",
   treat: "ht",
   paint: "yok",
   stamp: "AKÇAY PALET",
 };
 
+/**
+ * Euro-size layout (1200 × 800 × 144 mm): deck boards 145/100/145/100/145,
+ * outer runners 100 mm on 145 × 100 blocks, centre runner 145 mm on 145 × 145 blocks.
+ */
+const EURO_LAYOUT: Partial<PalletDesign> = {
+  topCustom: true,
+  tops: evenSpread([145, 100, 145, 100, 145].map((w) => ({ p: 0, w, t: BASE.topT })), BASE.W),
+  botW: 100,
+  midW: 145,
+};
+
 export type PresetId = "eu" | "ind" | "kz" | "us" | "tk" | "half";
 export const PRESETS: { id: PresetId; d: Partial<PalletDesign> }[] = [
-  { id: "eu", d: {} },
+  { id: "eu", d: EURO_LAYOUT },
   { id: "ind", d: { W: 1000, topN: 7, topW: 100, botW: 145 } },
   {
     id: "kz",
@@ -119,6 +133,9 @@ export const PRESETS: { id: PresetId; d: Partial<PalletDesign> }[] = [
   },
   { id: "half", d: { L: 800, W: 600, topN: 4, topW: 110, blkX: 120, blkZ: 100, crsW: 120, botW: 100 } },
 ];
+
+/** The standard pallet shown by default: BASE with the Euro-size layout. */
+export const EURO: PalletDesign = { ...BASE, ...EURO_LAYOUT };
 
 export type NumberField = { k: NumericKey; u: "mm" | "pcs"; min: number; max: number; step: number; show?: (d: PalletDesign) => boolean };
 export type SelectField = { k: "type" | "blkMat" | "wood" | "treat" | "paint"; options: readonly string[]; wide?: boolean };
@@ -249,15 +266,19 @@ export function geometry(d: PalletDesign): { boxes: Box[]; H: number } {
     B.push({ k, x0, x1, y0, y1, z0, z1 });
   let y = 0;
   if (d.type === "blok") {
-    const rows = [0, (W - d.blkZ) / 2, W - d.blkZ];
+    const midZ = d.midW || d.blkZ;
+    const rows = [
+      { z: 0, blk: d.blkZ, bot: d.botW },
+      { z: (W - midZ) / 2, blk: midZ, bot: d.midW || d.botW },
+      { z: W - d.blkZ, blk: d.blkZ, bot: d.botW },
+    ];
     const cols = [0, (L - d.blkX) / 2, L - d.blkX];
-    rows.forEach((z) => {
-      let z0 = z + d.blkZ / 2 - d.botW / 2;
-      z0 = Math.max(0, Math.min(W - d.botW, z0));
-      box("bottom", 0, L, 0, d.botT, z0, z0 + d.botW);
+    rows.forEach(({ z, blk, bot }) => {
+      const z0 = Math.max(0, Math.min(W - bot, z + blk / 2 - bot / 2));
+      box("bottom", 0, L, 0, d.botT, z0, z0 + bot);
     });
     y = d.botT;
-    rows.forEach((z) => cols.forEach((x) => box("block", x, x + d.blkX, y, y + d.blkH, z, z + d.blkZ)));
+    rows.forEach(({ z, blk }) => cols.forEach((x) => box("block", x, x + d.blkX, y, y + d.blkH, z, z + blk)));
     y += d.blkH;
     cols.forEach((x) => {
       let x0 = x + d.blkX / 2 - d.crsW / 2;
@@ -380,7 +401,7 @@ export function calc(d: PalletDesign): Calc {
     const g = (d.L - d.botN * d.botW) / Math.max(1, d.botN - 1);
     if (g < 0) warns.push({ code: "bottomNoFit" });
   }
-  if (d.type === "blok" && (d.blkX * 3 > d.L || d.blkZ * 3 > d.W)) warns.push({ code: "blocksTouch" });
+  if (d.type === "blok" && (d.blkX * 3 > d.L || d.blkZ * 2 + (d.midW || d.blkZ) > d.W)) warns.push({ code: "blocksTouch" });
   if (d.type === "blok" && d.blkH < 70) warns.push({ code: "blockLow" });
   if (d.type === "kizak" && d.strH < 75) warns.push({ code: "stringerLow" });
   if (Math.min(...tb.map((b) => b.t)) < 16) warns.push({ code: "thinTop" });

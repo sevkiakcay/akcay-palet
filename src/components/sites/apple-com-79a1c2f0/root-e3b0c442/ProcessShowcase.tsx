@@ -218,11 +218,11 @@ export function ProcessShowcase() {
           className="sticky top-14 z-10 h-[42svh] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_55%,#2a231d_0%,#161616_72%)] ring-1 ring-ivory/10 lg:order-2 lg:col-span-7 lg:top-[12vh] lg:h-[76vh] lg:self-start"
         >
           <StudioStill
-            sizes="(min-width: 1024px) 40vw, 72vw"
+            sizes="(min-width: 1024px) 48vw, 86vw"
             loading="lazy"
             decoding="async"
             className={cn(
-              "absolute top-1/2 left-1/2 w-[72%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
+              "absolute top-1/2 left-1/2 w-[86%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
               live && stage === "live" ? "opacity-0" : "opacity-100",
             )}
           />

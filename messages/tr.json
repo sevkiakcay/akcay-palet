@@ -602,6 +602,10 @@
     "construction": "Yapı",
     "wood": "Ahşap",
     "components": "Bileşenler",
-    "componentsHint": "Bir bileşene dokunun, 3D görünümde işaretlensin."
+    "componentsHint": "Bir bileşene dokunun, 3D görünümde işaretlensin.",
+    "studio": "Stüdyo",
+    "rotate": "Otomatik döndür",
+    "assembly": "Montaj",
+    "join": "Birleştir"
   }
 }

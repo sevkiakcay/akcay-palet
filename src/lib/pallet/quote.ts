@@ -3,6 +3,7 @@ import {
   isNumberField,
   isSelectField,
   SCHEMA,
+  TOP_BOARD_LIMITS,
   type Calc,
   type PalletDesign,
 } from "@/lib/pallet/model";
@@ -62,6 +63,20 @@ export function sanitizeDesign(raw: unknown): PalletDesign {
         d.stamp = v.slice(0, f.max);
       }
     }
+  }
+  // Not in SCHEMA: the per-board deck and the centre runner's width.
+  const clamp = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0));
+  if (Number(src.midW) > 0) d.midW = clamp(src.midW, 60, 250);
+  if (src.topCustom === true && Array.isArray(src.tops) && src.tops.length > 0 && src.tops.length <= 15) {
+    const [w0, w1] = TOP_BOARD_LIMITS.w;
+    const [t0, t1] = TOP_BOARD_LIMITS.t;
+    d.topCustom = true;
+    d.tops = src.tops.map((b: { p?: unknown; w?: unknown; t?: unknown } | null) => ({
+      p: clamp(b?.p, 0, 2400),
+      w: clamp(b?.w, w0, w1),
+      t: clamp(b?.t, t0, t1),
+    }));
+    d.topN = d.tops.length;
   }
   return d;
 }

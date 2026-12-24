@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { BASE, WOOD } from "@/lib/pallet/model";
+import { EURO, WOOD } from "@/lib/pallet/model";
 import { palletParts } from "@/lib/three/pallet-parts";
 import { DimensionLines } from "./DimensionLines";
 import { clamp01, createMotion, smooth, type StageMotion } from "./motion";
@@ -26,7 +26,7 @@ type Props = {
   onContextLost: () => void;
 };
 
-const DESIGN = BASE;
+const DESIGN = EURO;
 const SIZE = palletParts(DESIGN).size;
 const STACK = 3;
 export const STORY_CHAPTERS = 8;
@@ -283,7 +283,7 @@ function Kiln({ progress, ambient }: { progress: RefObject<StoryProgress>; ambie
       frame.current.visible = on > 0.01;
       (frame.current.material as THREE.LineBasicMaterial).opacity = 0.55 * on;
     }
-    if (glow.current) glow.current.intensity = 2.2 * on;
+    if (glow.current) glow.current.intensity = 0.85 * on;
     if (heat.current) {
       heat.current.visible = on > 0.01;
       (heat.current.material as THREE.PointsMaterial).opacity = 0.5 * on;

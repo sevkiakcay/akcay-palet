@@ -602,6 +602,10 @@
     "construction": "Bauart",
     "wood": "Holzart",
     "components": "Bauteile",
-    "componentsHint": "Tippen Sie auf ein Bauteil, um es in der 3D-Ansicht zu markieren."
+    "componentsHint": "Tippen Sie auf ein Bauteil, um es in der 3D-Ansicht zu markieren.",
+    "studio": "Studio",
+    "rotate": "Automatisch drehen",
+    "assembly": "Montage",
+    "join": "Zusammensetzen"
   }
 }

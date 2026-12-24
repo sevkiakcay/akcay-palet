@@ -46,8 +46,28 @@ function presetLabel(id: QuickPresetId) {
 
 const chip =
   "inline-flex rounded-full border border-ivory/12 px-3.5 py-1.5 text-[13px] text-ivory/80 transition duration-300 [direction:ltr] hover:border-industrial hover:text-ivory active:scale-[0.96] aria-pressed:border-industrial aria-pressed:bg-industrial/15 aria-pressed:text-ivory";
+/** Stage controls come in two skins: light in the studio, dark in the technical view (`data-tech` on the card). */
 const toolBtn =
-  "flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full bg-black/55 px-3 text-[11.5px] sm:h-9 sm:min-w-9 sm:text-[12px] font-medium text-white ring-1 ring-white/10 backdrop-blur-sm transition hover:bg-black/75 active:scale-95 aria-pressed:bg-industrial aria-pressed:ring-industrial";
+  "flex size-8 items-center justify-center rounded-lg text-[#202320] transition hover:bg-black/8 active:scale-95 aria-pressed:bg-[#202320] aria-pressed:text-white group-data-[tech=true]/stage:text-ivory group-data-[tech=true]/stage:hover:bg-white/10 group-data-[tech=true]/stage:aria-pressed:bg-ivory group-data-[tech=true]/stage:aria-pressed:text-[#202320]";
+const modeBtn =
+  "rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold text-[#5a5b55] transition sm:px-3.5 sm:text-[12px] aria-pressed:bg-white aria-pressed:text-[#202320] group-data-[tech=true]/stage:text-ivory/70 group-data-[tech=true]/stage:aria-pressed:bg-white/12 group-data-[tech=true]/stage:aria-pressed:text-[#ff8a5c]";
+
+const ICONS = {
+  layers: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  dims: "M3 7h18v10H3zM7 7v5M11 7v3M15 7v5M19 7v3",
+  rotate: "M5 7a10 5 0 1 0 14 0M2 5l3 2-1 4M12 4v16",
+  minus: "M5 12h14",
+  plus: "M5 12h14M12 5v14",
+  reset: "M4 5v5h5M4.5 10a8 8 0 1 1-.5 4",
+};
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
 
 function Slider({
   id,
@@ -103,7 +123,8 @@ function Slider({
 /**
  * "Paletini Hazırla": quick configurator with a live 3D stage — standard and CP
  * footprints, block or stringer construction, wood species, sliders for size,
- * deck boards and the load to carry, orbit/zoom, exploded view, dimension
+ * deck boards and the load to carry. The stage is a daylight studio with
+ * orbit/zoom, turntable, an assembly slider, a technical view, dimension
  * callouts and a component legend that marks each part kind in 3D. Everything it shows is also listed as
  * text beside it. "Request a quote" carries the configuration into the
  * Workshop, which opens its quote form with it.
@@ -114,7 +135,10 @@ export function PalletBuilderTeaser() {
   const locale = useLocale();
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const [config, setConfig] = useState<QuickConfig>(QUICK_DEFAULT);
-  const [exploded, setExploded] = useState(false);
+  const [explode, setExplode] = useState(0);
+  const [scrubbing, setScrubbing] = useState(false);
+  const [technical, setTechnical] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [showDims, setShowDims] = useState(true);
   const [engaged, setEngaged] = useState(false);
   const [picked, setPicked] = useState<PartKind | null>(null);
@@ -185,26 +209,36 @@ export function PalletBuilderTeaser() {
         {/* Stage first on small screens, right-hand column (7/12) on large ones. */}
         <div className="lg:order-2 lg:col-span-7">
           <div className="lg:sticky lg:top-24">
+            <div data-tech={technical} className="group/stage overflow-hidden rounded-2xl bg-[#eeede8] ring-1 ring-ivory/10 data-[tech=true]:bg-[#171b1d]">
             <div
               ref={stageRef}
               onPointerDown={() => setEngaged(true)}
               onPointerLeave={() => setEngaged(false)}
-              className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(70%_60%_at_50%_55%,#2a231d_0%,#161616_72%)] ring-1 ring-ivory/10"
+              className={cn(
+                "relative aspect-[4/3] overflow-hidden",
+                technical
+                  ? "bg-[radial-gradient(#ffffff14_1px,transparent_1px),radial-gradient(75%_70%_at_50%_50%,#262d30_0%,#171b1d_100%)] bg-[length:22px_22px,100%_100%]"
+                  : "bg-[radial-gradient(75%_70%_at_50%_45%,#fcfcfa_0%,#eeede8_100%)]",
+              )}
             >
               <StudioStill
-                sizes="(min-width: 1024px) 45vw, 78vw"
+                sizes="(min-width: 1024px) 56vw, 100vw"
                 alt={t("imageAlt")}
                 loading="lazy"
                 decoding="async"
                 className={cn(
-                  "absolute top-1/2 left-1/2 w-[78%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
+                  "absolute top-1/2 left-1/2 w-full -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
                   stage === "live" && live ? "opacity-0" : "opacity-100",
                 )}
               />
               {live && (
                 <ConfiguratorStage
                   design={stageDesign}
-                  exploded={exploded}
+                  explode={explode}
+                  scrubbing={scrubbing}
+                  autoRotate={autoRotate}
+                  onGrab={() => setAutoRotate(false)}
+                  technical={technical}
                   showDims={showDims}
                   zoomEnabled={engaged}
                   reducedMotion={reducedMotion}
@@ -218,33 +252,84 @@ export function PalletBuilderTeaser() {
               )}
 
               {live && (
-                <div role="toolbar" aria-label={t("controls")} className="contents">
-                  <div className="absolute start-3 top-3 flex gap-2">
-                    <button type="button" aria-pressed={exploded} onClick={() => setExploded((v) => !v)} className={toolBtn}>
-                      {t("explode")}
+                <>
+                  <div role="group" aria-label={tw("viewLabel")} className="absolute start-3 top-3 flex rounded-lg bg-[#dad9d3] p-0.5 group-data-[tech=true]/stage:bg-white/8">
+                    <button type="button" aria-pressed={!technical} onClick={() => setTechnical(false)} className={modeBtn}>
+                      {t("studio")}
                     </button>
-                    <button type="button" aria-pressed={showDims} onClick={() => setShowDims((v) => !v)} className={toolBtn}>
-                      {t("dims")}
-                    </button>
-                  </div>
-                  <div className="absolute end-3 bottom-3 flex gap-2">
-                    <button type="button" aria-label={t("zoomOut")} onClick={() => controlRef.current?.zoom(-1)} className={toolBtn}>
-                      <span aria-hidden>−</span>
-                    </button>
-                    <button type="button" aria-label={t("zoomIn")} onClick={() => controlRef.current?.zoom(1)} className={toolBtn}>
-                      <span aria-hidden>+</span>
-                    </button>
-                    <button type="button" aria-label={t("resetView")} onClick={() => controlRef.current?.reset()} className={toolBtn}>
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="currentColor">
-                        <path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" />
-                      </svg>
+                    <button type="button" aria-pressed={technical} onClick={() => setTechnical(true)} className={modeBtn}>
+                      {tw("viewDrawing")}
                     </button>
                   </div>
-                  <p aria-hidden className="pointer-events-none absolute start-4 bottom-5 hidden font-mono text-[10px] tracking-[0.14em] text-ivory/45 uppercase sm:block">
-                    {t("dragHint")}
-                  </p>
-                </div>
+                  <div
+                    role="toolbar"
+                    aria-label={t("controls")}
+                    className="absolute end-2 bottom-2 flex gap-0.5 rounded-xl border border-black/10 bg-white/85 p-1 group-data-[tech=true]/stage:border-white/10 group-data-[tech=true]/stage:bg-[#171b1d]/85 sm:end-3 sm:top-3 sm:bottom-auto"
+                  >
+                    <button type="button" title={t("dims")} aria-label={t("dims")} aria-pressed={showDims} onClick={() => setShowDims((v) => !v)} className={toolBtn}>
+                      <Icon name="dims" />
+                    </button>
+                    <button type="button" title={t("rotate")} aria-label={t("rotate")} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={toolBtn}>
+                      <Icon name="rotate" />
+                    </button>
+                    <button type="button" title={t("zoomOut")} aria-label={t("zoomOut")} onClick={() => controlRef.current?.zoom(-1)} className={toolBtn}>
+                      <Icon name="minus" />
+                    </button>
+                    <button type="button" title={t("zoomIn")} aria-label={t("zoomIn")} onClick={() => controlRef.current?.zoom(1)} className={toolBtn}>
+                      <Icon name="plus" />
+                    </button>
+                    <button
+                      type="button"
+                      title={t("resetView")}
+                      aria-label={t("resetView")}
+                      onClick={() => {
+                        setAutoRotate(false);
+                        setScrubbing(false);
+                        setExplode(0);
+                        controlRef.current?.reset();
+                      }}
+                      className={toolBtn}
+                    >
+                      <Icon name="reset" />
+                    </button>
+                  </div>
+                </>
               )}
+            </div>
+            {live && (
+              <div className="flex items-center gap-4 border-t border-black/10 px-3 py-3 group-data-[tech=true]/stage:border-white/10 sm:px-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScrubbing(false);
+                    setExplode(explode > 0 ? 0 : 1);
+                  }}
+                  className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-[12.5px] font-semibold text-primary-foreground transition hover:bg-primary/90 active:scale-[0.97]"
+                >
+                  <Icon name="layers" />
+                  {explode > 0 ? t("join") : t("explode")}
+                </button>
+                <label htmlFor="qc_explode" className="hidden font-mono text-[11px] tracking-[0.1em] text-[#5a5b55] uppercase group-data-[tech=true]/stage:text-ivory/70 sm:block">
+                  {t("assembly")}
+                </label>
+                <input
+                  id="qc_explode"
+                  type="range"
+                  min={0}
+                  max={100}
+                  aria-label={t("assembly")}
+                  value={Math.round(explode * 100)}
+                  onChange={(e) => {
+                    setScrubbing(true);
+                    setExplode(Number(e.target.value) / 100);
+                  }}
+                  className="h-1.5 w-full min-w-0 cursor-pointer accent-industrial"
+                />
+                <output htmlFor="qc_explode" className="w-10 shrink-0 text-end font-mono text-[11.5px] text-[#5a5b55] tabular-nums [direction:ltr] group-data-[tech=true]/stage:text-ivory/70">
+                  %{Math.round(explode * 100)}
+                </output>
+              </div>
+            )}
             </div>
 
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-ivory/10 px-5 py-4 text-[13px] sm:grid-cols-4">

@@ -1,8 +1,13 @@
 import * as THREE from "three";
+import type { PartKind } from "@/lib/pallet/model";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 /**
- * Procedural yellow pine (sarı çam) PBR maps, painted per pixel on canvases.
+ * Pine PBR maps. The deck species are cut from a photo of real boards
+ * (public/textures, built by scripts/build-pine-textures.py) and washed to
+ * their tone; end grain, and any other colour, is painted per pixel.
  *
+ * Painted faces:
  * Each board or block gets its own seed: the growth rings come from cutting a
  * slightly tilted log at a seeded height and depth, so every face shows its
  * own mix of straight stripes and cathedral arches. No two parts share a grain.
@@ -21,15 +26,87 @@ export type PineMaps = { map: THREE.CanvasTexture; data: THREE.CanvasTexture };
 export type PineQuality = "high" | "medium";
 export type PineSlot = "board" | "block";
 
+/** Species shown with the photographed boards, and the wash that takes the photo to their tone. */
+const PHOTO_WASH: Record<number, string | null> = {
+  0xd8b57e: null, // pine
+  0xe6cfa2: "rgba(255,244,222,0.28)", // spruce: paler
+  0xe9dbb8: "rgba(250,240,222,0.5)", // poplar: nearly white, faint grain
+  0xc99b6e: "rgba(205,152,112,0.5)", // beech: even, pinkish tan
+};
+const PHOTO_END: Tones = { early: [216, 181, 138], late: [180, 138, 94] };
+const ATLAS = { rows: 6, w: 2048, h: 192, mm: 1200 };
+
+type Atlas = { colour: HTMLImageElement; data: HTMLImageElement };
+let atlas: Atlas | null = null;
+let atlasLoad: Promise<Atlas> | null = null;
+
+function loadAtlas() {
+  const image = async (src: string) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  };
+  atlasLoad ??= Promise.all([image("/textures/pine-boards.webp"), image("/textures/pine-boards-data.webp")]).then(
+    ([colour, data]) => (atlas = { colour, data }),
+  );
+  // A failed download may be retried by the next scene.
+  atlasLoad.catch(() => {
+    atlasLoad = null;
+  });
+  return atlasLoad;
+}
+
+/** Cuts one face from the atlas: its own board, stretch and mirroring, so no two parts look alike. */
+function cutFace(a: Atlas, hex: number, seed: number, slot: PineSlot, colC: HTMLCanvasElement, datC: HTMLCanvasElement) {
+  const rand = mulberry32(seed * 7919 + 17);
+  const row = seed % ATLAS.rows;
+  const flipX = rand() > 0.5;
+  const flipY = rand() > 0.5;
+  // Blocks show a short piece of a board, boards nearly all of it.
+  const sw = slot === "block" ? (150 / ATLAS.mm) * ATLAS.w * 1.25 : ATLAS.w * (0.86 + rand() * 0.14);
+  const sx = rand() * (ATLAS.w - sw);
+  const age = rand();
+  for (const [c, img] of [
+    [colC, a.colour],
+    [datC, a.data],
+  ] as const) {
+    const x = c.getContext("2d");
+    if (!x) continue;
+    x.save();
+    x.imageSmoothingQuality = "high";
+    x.translate(flipX ? c.width : 0, flipY ? c.height : 0);
+    x.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    x.drawImage(img, sx, row * ATLAS.h, sw, ATLAS.h, 0, 0, c.width, c.height);
+    x.restore();
+  }
+  const x = colC.getContext("2d");
+  if (!x) return;
+  const wash = PHOTO_WASH[hex];
+  if (wash) {
+    x.fillStyle = wash;
+    x.fillRect(0, 0, colC.width, colC.height);
+  }
+  // Boards from different logs: some a little darker and redder than others.
+  x.fillStyle = `rgba(120,66,24,${(age * 0.13).toFixed(3)})`;
+  x.fillRect(0, 0, colC.width, colC.height);
+  // Fibre finer than the photo, for close-ups.
+  const lines = slot === "block" ? 260 : 170;
+  for (let i = 0; i < lines; i++) {
+    x.fillStyle = rand() > 0.5 ? "rgba(92,52,20,0.05)" : "rgba(255,238,205,0.06)";
+    x.fillRect(rand() * colC.width - 60, rand() * colC.height, 60 + rand() * colC.width * 0.4, 1);
+  }
+}
+
 /** Canvas sizes and the physical size (mm) each canvas represents on the part's main face. */
 const SIZES: Record<PineQuality, Record<PineSlot, { w: number; h: number; mmW: number; mmH: number }>> = {
   high: {
-    board: { w: 1024, h: 128, mmW: 1150, mmH: 145 },
-    block: { w: 256, h: 192, mmW: 150, mmH: 110 },
+    board: { w: 2048, h: 192, mmW: 1150, mmH: 145 },
+    block: { w: 512, h: 384, mmW: 150, mmH: 110 },
   },
   medium: {
-    board: { w: 512, h: 64, mmW: 1150, mmH: 145 },
-    block: { w: 128, h: 96, mmW: 150, mmH: 110 },
+    board: { w: 1024, h: 96, mmW: 1150, mmH: 145 },
+    block: { w: 256, h: 192, mmW: 150, mmH: 110 },
   },
 };
 const END_SIZE: Record<PineQuality, number> = { high: 256, medium: 128 };
@@ -88,8 +165,8 @@ type Tones = { early: [number, number, number]; late: [number, number, number] }
 function tones(hex: number, shift: number): Tones {
   const base = new THREE.Color(hex);
   // Under ACES the raw pine tone reads orange; pull saturation in a little and lift earlywood towards straw.
-  const early = base.clone().offsetHSL(0.006, -0.15, 0.06 + shift);
-  const late = base.clone().offsetHSL(-0.01, 0.0, -0.13 + shift);
+  const early = base.clone().offsetHSL(0.012, -0.14, 0.1 + shift);
+  const late = base.clone().offsetHSL(0, 0.0, -0.13 + shift);
   const rgb = (c: THREE.Color): [number, number, number] => [c.r * 255, c.g * 255, c.b * 255];
   return { early: rgb(early), late: rgb(late) };
 }
@@ -168,7 +245,8 @@ function paintEnd(hex: number, seed: number, n: number) {
   const px = (rand() - 0.5) * n * 2.4;
   const py = n * (1.1 + rand() * 1.4);
   const spacing = n * (0.05 + rand() * 0.03);
-  const { early, late } = tones(hex, -0.06);
+  // Next to photographed faces the cut ends take the photo's own early- and latewood tones.
+  const { early, late } = hex in PHOTO_WASH ? PHOTO_END : tones(hex, -0.06);
   const colC = canvas(n, n);
   const datC = canvas(n, n);
   const cx = colC.getContext("2d");
@@ -257,6 +335,8 @@ function toMaps({ colC, datC }: { colC: HTMLCanvasElement; datC: HTMLCanvasEleme
  */
 export class PineLibrary {
   private maps = new Map<string, PineMaps>();
+  private listeners = new Set<() => void>();
+  private disposed = false;
   constructor(
     private quality: PineQuality = "high",
     private anisotropy = 8,
@@ -266,10 +346,50 @@ export class PineLibrary {
     const key = `f:${hex}:${slot}:${index}`;
     let m = this.maps.get(key);
     if (!m) {
-      m = toMaps(paintFace(hex, (slot === "block" ? 5003 : 11) + index * 131, SIZES[this.quality][slot]), this.anisotropy);
+      const seed = (slot === "block" ? 5003 : 11) + index * 131;
+      m = hex in PHOTO_WASH ? this.photoFace(hex, seed, slot) : toMaps(paintFace(hex, seed, SIZES[this.quality][slot]), this.anisotropy);
       this.maps.set(key, m);
     }
     return m;
+  }
+
+  /** Calls `fn` when photographed faces have been painted after their download, so a scene can draw a new frame. */
+  onPaint(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  /** A face from the photo; a flat board tone (never a blank) until the photo has arrived. */
+  private photoFace(hex: number, seed: number, slot: PineSlot): PineMaps {
+    const { w, h } = SIZES[this.quality][slot];
+    const colC = canvas(w, h);
+    // Relief and roughness carry less detail than colour: half the size is enough.
+    const datC = canvas(w / 2, h / 2);
+    if (atlas) {
+      cutFace(atlas, hex, seed, slot, colC, datC);
+      return toMaps({ colC, datC }, this.anisotropy);
+    }
+    for (const [c, fill] of [
+      [colC, "#dbb98f"],
+      [datC, "rgb(128,189,0)"],
+    ] as const) {
+      const x = c.getContext("2d");
+      if (!x) continue;
+      x.fillStyle = fill;
+      x.fillRect(0, 0, c.width, c.height);
+    }
+    const maps = toMaps({ colC, datC }, this.anisotropy);
+    loadAtlas()
+      .then((a) => {
+        if (this.disposed) return;
+        cutFace(a, hex, seed, slot, colC, datC);
+        maps.map.needsUpdate = true;
+        maps.data.needsUpdate = true;
+        this.listeners.forEach((fn) => fn());
+      })
+      // Offline or blocked: the plain tone stays.
+      .catch(() => {});
+    return maps;
   }
 
   end(hex: number, index: number): PineMaps {
@@ -293,6 +413,7 @@ export class PineLibrary {
   }
 
   dispose() {
+    this.disposed = true;
     this.maps.forEach((m) => {
       m.map.dispose();
       m.data.dispose();
@@ -345,8 +466,63 @@ export function retainPineLibrary(lib: PineLibrary): () => void {
   };
 }
 
+/**
+ * How much of the surrounding light reaches each kind of part in the assembled
+ * pallet, as a 1 × 32 ramp from the bottom of its faces (v = 0) to the top. Only
+ * indirect light is affected (`aoMap`); direct light has real shadows.
+ */
+const OPENNESS: Partial<Record<PartKind, [number, number]>> = {
+  block: [0.72, 0.18],
+  stringer: [0.72, 0.18],
+  cross: [0.35, 0.35],
+  bottom: [0.7, 0.7],
+};
+const aoCache = new Map<PartKind, THREE.DataTexture>();
+
+/** Shared and tiny, so it is kept for the life of the page. */
+export function occlusionMap(kind: PartKind): THREE.DataTexture | null {
+  const range = OPENNESS[kind];
+  if (!range) return null;
+  let t = aoCache.get(kind);
+  if (!t) {
+    const n = 32;
+    const px = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const v = Math.round(255 * (range[0] + (range[1] - range[0]) * Math.pow(i / (n - 1), 2)));
+      px.set([v, v, v, 255], i * 4);
+    }
+    t = new THREE.DataTexture(px, 1, n);
+    t.magFilter = t.minFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    aoCache.set(kind, t);
+  }
+  return t;
+}
+
+/** Wash per kind of part: blocks and stringers are heavier, older stock and read darker than the deck. */
+export function timberTint(kind: PartKind, cutEnd: boolean) {
+  if (kind === "block" || kind === "stringer") return cutEnd ? 0xb9a898 : 0xc6b6a6;
+  return cutEnd ? 0xe6d9ca : 0xffffff;
+}
+
+/**
+ * Bevelled board or block (long side on x). The narrow edges show a narrow strip
+ * of the face texture at true scale instead of the whole board squeezed flat.
+ */
+export function timberGeometry(size: [number, number, number], segments: number) {
+  const [x, y, z] = size;
+  const geo = new RoundedBoxGeometry(x, y, z, segments, Math.min(0.0028, Math.min(x, y, z) / 5));
+  const strip = Math.min(1, y / z);
+  const uv = geo.attributes.uv;
+  // Groups follow BoxGeometry: +x, -x, +y, -y, +z, -z.
+  for (const g of geo.groups.slice(4)) {
+    for (let i = g.start; i < g.start + g.count; i++) uv.setY(i, uv.getY(i) * strip + (1 - strip) * 0.5);
+  }
+  return geo;
+}
+
 /** Physically based wood material from a part's maps. Height and roughness come from the same packed texture. */
-export function pineMaterial(maps: PineMaps, opts: { bump?: number; tint?: number } = {}) {
+export function pineMaterial(maps: PineMaps, opts: { bump?: number; tint?: number; ao?: THREE.Texture | null } = {}) {
   return new THREE.MeshStandardMaterial({
     map: maps.map,
     bumpMap: maps.data,
@@ -354,7 +530,8 @@ export function pineMaterial(maps: PineMaps, opts: { bump?: number; tint?: numbe
     roughnessMap: maps.data,
     roughness: 1,
     metalness: 0,
+    aoMap: opts.ao ?? null,
     color: opts.tint ?? 0xffffff,
-    envMapIntensity: 0.6,
+    envMapIntensity: 0.8,
   });
 }

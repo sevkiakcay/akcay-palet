@@ -1,8 +1,7 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { PAINT, WOOD, type PalletDesign } from "@/lib/pallet/model";
 import { frontFaceLocal, palletParts, stampTargets, worldSize, type PalletPart, type PalletParts } from "@/lib/three/pallet-parts";
-import { pineMaterial, type PineLibrary } from "@/lib/three/pine-textures";
+import { occlusionMap, pineMaterial, timberGeometry, timberTint, type PineLibrary } from "@/lib/three/pine-textures";
 import { brandStampTexture, decalMaterial, isHeatTreated } from "@/lib/three/pallet-decals";
 import { NAIL_HEAD_HEIGHT, nailJitter } from "@/lib/three/pallet-hardware";
 
@@ -25,6 +24,8 @@ type Shared = {
   htTexture: THREE.Texture;
   nailGeometry: THREE.BufferGeometry;
   nailMaterial: THREE.Material;
+  dimpleGeometry: THREE.BufferGeometry;
+  dimpleMaterial: THREE.Material;
   anisotropy: number;
 };
 
@@ -51,21 +52,21 @@ export function buildWorkshopPallet(d: PalletDesign, s: Shared): BuiltPallet {
   const parts: BuiltPart[] = layout.parts.map((p, i) => {
     const support = p.kind === "block" || p.kind === "stringer";
     const isBlock = p.kind === "block";
-    const radius = Math.min(0.0035, Math.min(...p.size) / 5);
-    const geo = new RoundedBoxGeometry(p.size[0], p.size[1], p.size[2], 3, radius);
+    const geo = timberGeometry(p.size, 3);
+    const ao = occlusionMap(p.kind);
     own.push(geo);
 
     let face: THREE.MeshStandardMaterial;
     let end: THREE.MeshStandardMaterial;
     if (isBlock && d.blkMat === "pres") {
       const chip = s.pine.chip();
-      face = pineMaterial(chip, { bump: 2 });
+      face = pineMaterial(chip, { bump: 2, ao });
       end = face;
     } else {
       const maps = s.pine.face(woodHex, isBlock ? "block" : "board", isBlock ? blockSlot++ : boardSlot++);
       // Blocks and stringers come from heavier stock and read a shade darker.
-      face = pineMaterial(maps, { tint: support ? 0xeee2d4 : 0xffffff });
-      end = pineMaterial(s.pine.end(woodHex, i), { bump: 1, tint: support ? 0xe6d8c8 : 0xf4ece2 });
+      face = pineMaterial(maps, { tint: timberTint(p.kind, false), ao });
+      end = pineMaterial(s.pine.end(woodHex, i), { bump: 1, tint: timberTint(p.kind, true), ao });
     }
     if (paint !== null && support) {
       // Painted blocks: the paint hides the colour but the grain still shows through as relief.
@@ -125,6 +126,7 @@ export function buildWorkshopPallet(d: PalletDesign, s: Shared): BuiltPallet {
 
   // Nails.
   let nails: THREE.InstancedMesh | null = null;
+  let dimples: THREE.InstancedMesh | null = null;
   const dummy = new THREE.Object3D();
   const seats = layout.nails.map((n, i) => {
     const j = nailJitter(i);
@@ -134,11 +136,22 @@ export function buildWorkshopPallet(d: PalletDesign, s: Shared): BuiltPallet {
     nails = new THREE.InstancedMesh(s.nailGeometry, s.nailMaterial, seats.length);
     nails.castShadow = true;
     nails.receiveShadow = true;
+    dimples = new THREE.InstancedMesh(s.dimpleGeometry, s.dimpleMaterial, seats.length);
+    dimples.receiveShadow = true;
+    dimples.renderOrder = 1;
+    nails.add(dimples);
     group.add(nails);
   }
   const setNail = (i: number, k: number) => {
-    if (!nails) return;
+    if (!nails || !dimples) return;
     const n = seats[i];
+    // The mark appears as the nail seats.
+    dummy.position.set(n.pos[0], n.pos[1] + 0.0002, n.pos[2]);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(k >= 1 ? 1 : 0);
+    dummy.updateMatrix();
+    dimples.setMatrixAt(i, dummy.matrix);
+    dimples.instanceMatrix.needsUpdate = true;
     dummy.position.set(n.pos[0], n.pos[1] - n.sink - NAIL_HEAD_HEIGHT * 0.25 + (1 - k) * NAIL_HOVER, n.pos[2]);
     dummy.rotation.set(n.tilt, n.yaw, n.tilt * 0.6);
     dummy.scale.setScalar(k <= 0 ? 0 : 1);
@@ -158,6 +171,7 @@ export function buildWorkshopPallet(d: PalletDesign, s: Shared): BuiltPallet {
     dispose: () => {
       group.removeFromParent();
       nails?.dispose();
+      dimples?.dispose();
       own.forEach((o) => o.dispose());
     },
   };
