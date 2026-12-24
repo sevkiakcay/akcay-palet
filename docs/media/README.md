@@ -15,7 +15,7 @@ generated or stock material as `source: "facility"`.
 |---|---|---|---|
 | `palletModel` | Hero intro | WebGL available | Procedural pallet |
 | `still` | Hero, configurator, production stage | Always, before the 3D loads, and instead of it | — (exists) |
-| `heroFilm` | Hero | No WebGL, software renderer, or Save-Data | Still image |
+| `heroFilm` | Hero, scrubbed by the scroll | WebGL available, no reduced motion or Save-Data | First frame (poster) |
 | `process.sourcing` … `process.logistics` | Production story, chapters 1–8 | That chapter is on screen | 3D stage for that chapter |
 
 ## Labelling: real or illustrative
@@ -92,6 +92,25 @@ Use `"facility"` only if the model is a scan or a CAD export of Akçay Palet's r
 node -e 'const s=require("sharp");for(const w of [640,1000,1400]){s("hero-studio.webp").resize(w).avif({quality:55}).toFile(`hero-studio-${w}.avif`);s("hero-studio.webp").resize(w).webp({quality:80,alphaQuality:90}).toFile(`hero-studio-${w}.webp`)}'
 ```
 
+## Hero scroll film (in use)
+
+`public/cinematic/hero-daylight/`: numbered WebP frames, drawn by three.js (`src/lib/three/film-scrubber.ts`)
+and tied to the scroll in `Hero.tsx`.
+
+| Set | Used on | Frames | Total |
+|---|---|---|---|
+| `1920/` | ≥ 1024 px | 112 | 6.7 MB |
+| `1280/` | phones, portrait tablets | 112 | 3.9 MB |
+| `poster-*` | everyone, LCP image | first frame | 12–59 KB |
+
+- Source: a 10 s AI-generated clip (Higgsfield), so `source: "concept"` (label "Temsili görsel").
+- The heat-treatment stamp **TR-45-1750 HT** is Akçay Palet's own number, confirmed by the owner. Keep the permit on file.
+  Because of it the film must not be mirrored.
+- 112 of 241 frames, spread by how much the picture moves.
+- Frames load after the page is idle, coarse to fine; about a dozen stay decoded around the playhead.
+- To replace it with facility footage: export numbered frames from `000.webp`, update `count` and set `source: "facility"`.
+- The previous film (dark workshop, 85 frames) is kept unused in `public/cinematic/hero-scroll/`.
+
 ## Retired files (kept, not used)
 
 `public/cinematic/hero/hero-720.mp4`, `hero-1080.mp4`, `hero-poster.webp`
@@ -115,7 +134,7 @@ None of these exist yet. The site uses the fallback shown.
 | 6 | Dimension and moisture inspection | `process.inspection` | Facility footage | 3D scan plane and dimensions |
 | 7 | Warehouse stacks, forklift | `process.warehouse` | Facility footage | 3D racking |
 | 8 | Truck or container loading | `process.logistics` | Facility footage | 3D container |
-| 9 | Pre-rendered hero film (assembly → brand) | `heroFilm` | Blender render of the procedural model or the real GLB (`concept`) | Still image |
+| 9 | Real hero shot from the facility | `heroFilm` | Facility footage, one continuous camera move | AI-based concept film (see above) |
 | 10 | Pallet GLB (scan/CAD of the EUR 1200 × 800) | `palletModel` | Blender/CAD (`facility` only if it is the real product) | Procedural model |
 | 11 | Open Graph image without certification marks | `src/lib/seo.ts` | Render of the procedural pallet plus wordmark, 1200 × 630 | Current `hero-og.jpg` (shows marks; replace) |
 | 12 | Proof that Akçay Palet may use "EPAL" | Products copy ("EUR/EPAL ölçü standardı") | Licence document | Copy unchanged; see report |

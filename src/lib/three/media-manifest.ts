@@ -26,6 +26,13 @@ export type VideoAsset = {
   source: MediaSource;
 };
 
+export type ScrollFilmAsset = {
+  sets: { minWidth: number; dir: string; count: number }[];
+  /** First frame: `${base}-${width}.{avif,webp}`. */
+  poster: { base: string; widths: number[]; width: number; height: number };
+  source: MediaSource;
+};
+
 export type ModelAsset = {
   /** glTF binary in `public/models/`. Metres, +Y up, centred on x/z, resting on y = 0. */
   url: string;
@@ -66,12 +73,22 @@ export const MEDIA = {
   },
 
   /**
-   * Pre-rendered hero film for devices that should not run WebGL (it would
-   * replace the still there). The earlier hero-720/1080.mp4 and
-   * hero-poster.webp in public/cinematic/hero/ are retired: their frames show
-   * EPAL/IPPC-style marks that Akçay Palet has not documented the right to use.
+   * Hero film, scrubbed by the scroll in three.js (`ScrollFilm`). Numbered WebP
+   * frames `${dir}/000.webp`…; the first set whose `minWidth` matches is used.
+   * Made from an AI-generated clip, hence `concept`. The heat-treatment stamp
+   * TR-45-1750 HT on the block is Akçay Palet's own number (confirmed by the
+   * owner), so the film must never be mirrored. The previous film stays in
+   * public/cinematic/hero-scroll/, unused. The earlier hero-720/1080.mp4 and hero-poster.webp in
+   * public/cinematic/hero/ are retired because they show such marks.
    */
-  heroFilm: null as VideoAsset | null,
+  heroFilm: {
+    sets: [
+      { minWidth: 1024, dir: "/cinematic/hero-daylight/1920", count: 112 },
+      { minWidth: 0, dir: "/cinematic/hero-daylight/1280", count: 112 },
+    ],
+    poster: { base: "/cinematic/hero-daylight/poster", widths: [640, 960, 1400, 1920], width: 1920, height: 1080 },
+    source: "concept",
+  } as ScrollFilmAsset | null,
 
   /** Footage per production chapter; `null` keeps the 3D stage for that chapter. */
   process: {
